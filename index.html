@@ -20,7 +20,8 @@ h2{color:#ffc15b}
 .filters button.active{background:#ffc15b;outline:2px solid #fff}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
 .card{background:#233323;border:1px solid #405840;border-radius:12px;overflow:hidden}
-.card .photo{height:120px;background:#304630;display:flex;align-items:center;justify-content:center;font-size:48px}
+.card .photo{height:150px;background:#304630;display:flex;align-items:center;justify-content:center;font-size:48px;overflow:hidden}
+.card .photo img{width:100%;height:100%;object-fit:cover;display:block}
 .card .info{padding:16px}
 .card h3{color:#ffc15b;margin:0 0 8px}
 .card p{color:#ccc;margin:0 0 10px;font-size:14px}
@@ -57,69 +58,7 @@ footer{text-align:center;padding:30px;background:#1b291b;color:#aaa;margin-top:4
 <button onclick="filtre('FS26',this)">FS26</button>
 </div>
 
-<div class="cards" id="liste">
-
-<div class="card" data-oyun="FS25">
-<div class="photo">🚜</div>
-<div class="info">
-<h3>Traktör Modları</h3>
-<p>Tarım Simülatörü traktör modları.</p>
-<div class="tag">FS25</div>
-<a class="btn" href="#" onclick="alert('Mod yakında eklenecek');return false">Modül</a>
-</div>
-</div>
-
-<div class="card" data-oyun="FS22">
-<div class="photo">🌾</div>
-<div class="info">
-<h3>FS22 Modları</h3>
-<p>Farming Simulator 22 modları.</p>
-<div class="tag">FS22</div>
-<a class="btn" href="#" onclick="alert('Mod yakında eklenecek');return false">Modül</a>
-</div>
-</div>
-
-<div class="card" data-oyun="FS19">
-<div class="photo">🚜</div>
-<div class="info">
-<h3>FS19 Modları</h3>
-<p>Farming Simulator 19 modları.</p>
-<div class="tag">FS19</div>
-<a class="btn" href="#" onclick="alert('Mod yakında eklenecek');return false">Modül</a>
-</div>
-</div>
-
-<div class="card" data-oyun="FS20">
-<div class="photo">🚜</div>
-<div class="info">
-<h3>FS20 Modları</h3>
-<p>Farming Simulator 20 mobil modları.</p>
-<div class="tag">FS20</div>
-<a class="btn" href="#" onclick="alert('Mod yakında eklenecek');return false">Modül</a>
-</div>
-</div>
-
-<div class="card" data-oyun="FS23">
-<div class="photo">🚜</div>
-<div class="info">
-<h3>FS23 Modları</h3>
-<p>Farming Simulator 23 mobil modları.</p>
-<div class="tag">FS23</div>
-<a class="btn" href="#" onclick="alert('Mod yakında eklenecek');return false">Modül</a>
-</div>
-</div>
-
-<div class="card" data-oyun="FS26">
-<div class="photo">🚜</div>
-<div class="info">
-<h3>FS26 Modları</h3>
-<p>Farming Simulator 26 modları.</p>
-<div class="tag">FS26</div>
-<a class="btn" href="#" onclick="alert('Mod yakında eklenecek');return false">Modül</a>
-</div>
-</div>
-
-</div>
+<div class="cards" id="liste"></div>
 <div class="empty" id="bos">Aradığın mod bulunamadı.</div>
 </div>
 
@@ -129,6 +68,8 @@ footer{text-align:center;padding:30px;background:#1b291b;color:#aaa;margin-top:4
 
 <script>
 var aktifOyun='hepsi';
+var yuklendi=false;
+
 function filtre(oyun,btn){
   aktifOyun=oyun;
   var b=document.querySelectorAll('.filters button');
@@ -137,6 +78,59 @@ function filtre(oyun,btn){
   goster();
 }
 function ara(){goster();}
+
+function el(tag,cls,text){
+  var e=document.createElement(tag);
+  if(cls){e.className=cls;}
+  if(text!==undefined){e.textContent=text;}
+  return e;
+}
+
+function guvenliLink(url){
+  return typeof url==='string' && /^https?:\/\//i.test(url);
+}
+
+function kartYap(m){
+  var kart=el('div','card');
+  kart.setAttribute('data-oyun',m.oyun||'');
+
+  var foto=el('div','photo');
+  if(m.gorsel){
+    var img=document.createElement('img');
+    img.src=m.gorsel;
+    img.alt=m.ad||'Mod görseli';
+    img.loading='lazy';
+    foto.appendChild(img);
+  }else{
+    foto.textContent=m.emoji||'🚜';
+  }
+  kart.appendChild(foto);
+
+  var info=el('div','info');
+  info.appendChild(el('h3','',m.ad||'İsimsiz mod'));
+  if(m.aciklama){info.appendChild(el('p','',m.aciklama));}
+  var etiket=(m.oyun||'')+(m.kategori?' · '+m.kategori:'');
+  info.appendChild(el('div','tag',etiket));
+
+  if(guvenliLink(m.link)){
+    var a=el('a','btn','İndir');
+    a.href=m.link;
+    a.target='_blank';
+    a.rel='noopener noreferrer';
+    info.appendChild(a);
+  }
+  kart.appendChild(info);
+  return kart;
+}
+
+function ciz(modlar){
+  var liste=document.getElementById('liste');
+  liste.innerHTML='';
+  for(var i=0;i<modlar.length;i++){liste.appendChild(kartYap(modlar[i]));}
+  yuklendi=true;
+  goster();
+}
+
 function goster(){
   var q=document.getElementById('arama').value.toLowerCase();
   var kartlar=document.querySelectorAll('#liste .card');
@@ -149,8 +143,27 @@ function goster(){
     k.style.display=g?'':'none';
     if(g){sayac++;}
   }
-  document.getElementById('bos').style.display=sayac?'none':'block';
+  var bos=document.getElementById('bos');
+  if(yuklendi&&kartlar.length===0){
+    bos.textContent='Henüz mod eklenmedi, çok yakında!';
+  }else{
+    bos.textContent='Aradığın mod bulunamadı.';
+  }
+  bos.style.display=(yuklendi&&sayac===0)?'block':'none';
 }
+
+fetch('mods.json',{cache:'no-cache'})
+  .then(function(r){
+    if(!r.ok){throw new Error('mods.json bulunamadı');}
+    return r.json();
+  })
+  .then(function(d){ciz(Array.isArray(d)?d:[]);})
+  .catch(function(){
+    yuklendi=true;
+    var bos=document.getElementById('bos');
+    bos.textContent='Modlar şu an yüklenemedi. Lütfen daha sonra tekrar dene.';
+    bos.style.display='block';
+  });
 </script>
 </body>
 </html>
