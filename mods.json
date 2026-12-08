@@ -1,11 +1,9 @@
-[]
 [
   {
-    "ad": "Mod adı",
+    "ad": "Örnek Traktör",
     "oyun": "FS25",
     "kategori": "Traktör",
     "aciklama": "Kısa açıklama",
-    "link": "https://indirme-linki.com/mod",
-    "gorsel": "resimler/mod1.jpg"
+    "link": "https://ornek.com/mod"
   }
 ]
