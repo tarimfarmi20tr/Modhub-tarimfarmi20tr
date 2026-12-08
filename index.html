@@ -1,162 +1,156 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MODHUB TARIMFARMİ20TR</title>
+<title>MODHUB TARIMFARMI20TR</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101810;color:white;font-family:Arial,sans-serif}
-header{background:#1b291b;padding:20px;text-align:center;border-bottom:3px solid #e6a43b}
-.logo{font-size:25px;font-weight:bold;color:#ffbd55}
-nav{background:#263526;padding:15px;text-align:center}
-nav a{color:white;text-decoration:none;margin:10px;font-weight:bold}
-.hero{text-align:center;padding:65px 15px;background:linear-gradient(135deg,#34552c,#101810)}
-.hero h1{font-size:32px;color:#ffc15b}
-.hero p{color:#ddd}
-input{padding:14px;width:90%;max-width:450px;border-radius:8px;border:0;margin:15px}
-button{padding:12px 20px;background:#e8a33c;border:0;border-radius:7px;font-weight:bold;cursor:pointer}
+body{margin:0;background:#101810;color:#fff;font-family:Arial,sans-serif}
+.banner{display:block;width:100%;height:auto}
+nav{position:sticky;top:0;z-index:10;background:#263526;text-align:center;padding:12px 8px;border-bottom:3px solid #e6a43b}
+nav a{color:#fff;text-decoration:none;margin:0 10px;font-weight:bold;font-size:15px;display:inline-block;padding:4px 0}
+nav a:hover{color:#ffc15b}
+.search{text-align:center;padding:25px 15px 5px}
+.search input{padding:14px;width:90%;max-width:450px;border-radius:8px;border:0;font-size:16px}
 .container{max-width:1100px;margin:auto;padding:20px}
 h2{color:#ffc15b}
 .filters{text-align:center;margin:20px 0}
-.filters button{margin:5px}
+.filters button{margin:5px;padding:10px 18px;background:#e8a33c;color:#172017;border:0;border-radius:7px;font-weight:bold;cursor:pointer}
+.filters button.active{background:#ffc15b;outline:2px solid #fff}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
 .card{background:#233323;border:1px solid #405840;border-radius:12px;overflow:hidden}
-.card .photo{height:120px;background:#304630;display:flex;align-items:center;justify-content:center;font-size:55px}
+.card .photo{height:120px;background:#304630;display:flex;align-items:center;justify-content:center;font-size:48px}
 .card .info{padding:16px}
-.card h3{color:#ffc15b}
-.card p{color:#ccc}
+.card h3{color:#ffc15b;margin:0 0 8px}
+.card p{color:#ccc;margin:0 0 10px;font-size:14px}
 .tag{color:#9bc77c;font-size:13px}
-.download{display:block;text-align:center;background:#e8a33c;color:#172017;text-decoration:none;padding:12px;border-radius:7px;font-weight:bold}
+.btn{display:block;text-align:center;background:#e8a33c;color:#172017;text-decoration:none;padding:12px;border-radius:7px;font-weight:bold;margin-top:12px}
+.empty{display:none;text-align:center;color:#aaa;padding:30px}
 footer{text-align:center;padding:30px;background:#1b291b;color:#aaa;margin-top:40px}
 </style>
 </head>
 <body>
 
-<header>
-<div class="logo">🚜 MODHUB TARIMFARMİ20TR</div>
-<p>Farming Simulator Mod Merkezi</p>
-</header>
+<img class="banner" src="banner.jpg" alt="Modhub Tarimfarmi20tr - Farming Simulator mod platformu">
 
 <nav>
 <a href="#">Ana Sayfa</a>
-<a href="#mods">Modlar</a>
+<a href="#modlar">Modlar</a>
 <a href="#hakkimizda">Hakkımızda</a>
 </nav>
 
-<section class="hero">
-<h1>MOD DÜNYASINA HOŞ GELDİN!</h1>
-<p>En sevdiğin Farming Simulator modlarını keşfet.</p>
-<input id="search" placeholder="Mod ara..." oninput="ara()">
-<br>
-<button onclick="document.getElementById('mods').scrollIntoView()">Modları Keşfet</button>
-</section>
+<div class="search">
+<input id="arama" type="text" placeholder="Mod ara..." oninput="ara()">
+</div>
 
-<div class="container" id="mods">
+<div class="container" id="modlar">
 <h2>🌾 Mod Kategorileri</h2>
 
 <div class="filters">
-<button onclick="filtre('hepsi')">Tümü</button>
-<button onclick="filtre('FS22')">FS22</button>
-<button onclick="filtre('FS25')">FS25</button>
+<button class="active" onclick="filtre('hepsi',this)">Tümü</button>
+<button onclick="filtre('FS19',this)">FS19</button>
+<button onclick="filtre('FS20',this)">FS20</button>
+<button onclick="filtre('FS22',this)">FS22</button>
+<button onclick="filtre('FS23',this)">FS23</button>
+<button onclick="filtre('FS25',this)">FS25</button>
+<button onclick="filtre('FS26',this)">FS26</button>
 </div>
 
 <div class="cards" id="liste">
 
-<div class="card" data-game="FS25">
+<div class="card" data-oyun="FS25">
 <div class="photo">🚜</div>
 <div class="info">
 <h3>Traktör Modları</h3>
-<p>Farming Simulator traktör modları.</p>
+<p>Tarım Simülatörü traktör modları.</p>
 <div class="tag">FS25</div>
-<br>
-<a class="download" href="#" onclick="alert('Mod yakında eklenecek');return false">Modu İncele</a>
+<a class="btn" href="#" onclick="alert('Mod yakında eklenecek');return false">Modül</a>
 </div>
 </div>
 
-<div class="card" data-game="FS22">
+<div class="card" data-oyun="FS22">
 <div class="photo">🌾</div>
 <div class="info">
-<h3>Ekipman Modları</h3>
-<p>Tarım makineleri ve ekipmanları.</p>
+<h3>FS22 Modları</h3>
+<p>Farming Simulator 22 modları.</p>
 <div class="tag">FS22</div>
-<br>
-<a class="download" href="#" onclick="alert('Mod yakında eklenecek');return false">Modu İncele</a>
+<a class="btn" href="#" onclick="alert('Mod yakında eklenecek');return false">Modül</a>
 </div>
 </div>
 
-<div class="card" data-game="FS25">
-<div class="photo">🗺️</div>
+<div class="card" data-oyun="FS19">
+<div class="photo">🚜</div>
 <div class="info">
-<h3>Harita Modları</h3>
-<p>Yeni oyun haritaları.</p>
-<div class="tag">FS25</div>
-<br>
-<a class="download" href="#" onclick="alert('Mod yakında eklenecek');return false">Modu İncele</a>
+<h3>FS19 Modları</h3>
+<p>Farming Simulator 19 modları.</p>
+<div class="tag">FS19</div>
+<a class="btn" href="#" onclick="alert('Mod yakında eklenecek');return false">Modül</a>
 </div>
 </div>
 
-<div class="card" data-game="FS22">
-<div class="photo">🚛</div>
+<div class="card" data-oyun="FS20">
+<div class="photo">🚜</div>
 <div class="info">
-<h3>Kamyon Modları</h3>
-<p>Kamyon ve römork modları.</p>
-<div class="tag">FS22</div>
-<br>
-<a class="download" href="#" onclick="alert('Mod yakında eklenecek');return false">Modu İncele</a>
+<h3>FS20 Modları</h3>
+<p>Farming Simulator 20 mobil modları.</p>
+<div class="tag">FS20</div>
+<a class="btn" href="#" onclick="alert('Mod yakında eklenecek');return false">Modül</a>
 </div>
 </div>
 
-<div class="card" data-game="FS25">
-<div class="photo">🏡</div>
+<div class="card" data-oyun="FS23">
+<div class="photo">🚜</div>
 <div class="info">
-<h3>Bina Modları</h3>
-<p>Çiftlik ve yapı modları.</p>
-<div class="tag">FS25</div>
-<br>
-<a class="download" href="#" onclick="alert('Mod yakında eklenecek');return false">Modu İncele</a>
+<h3>FS23 Modları</h3>
+<p>Farming Simulator 23 mobil modları.</p>
+<div class="tag">FS23</div>
+<a class="btn" href="#" onclick="alert('Mod yakında eklenecek');return false">Modül</a>
 </div>
 </div>
 
-<div class="card" data-game="FS22">
-<div class="photo">🐄</div>
+<div class="card" data-oyun="FS26">
+<div class="photo">🚜</div>
 <div class="info">
-<h3>Hayvan Modları</h3>
-<p>Hayvan ve çiftlik içerikleri.</p>
-<div class="tag">FS22</div>
-<br>
-<a class="download" href="#" onclick="alert('Mod yakında eklenecek');return false">Modu İncele</a>
+<h3>FS26 Modları</h3>
+<p>Farming Simulator 26 modları.</p>
+<div class="tag">FS26</div>
+<a class="btn" href="#" onclick="alert('Mod yakında eklenecek');return false">Modül</a>
 </div>
 </div>
 
 </div>
+<div class="empty" id="bos">Aradığın mod bulunamadı.</div>
 </div>
 
-<div class="container" id="hakkimizda">
-<h2>Hakkımızda</h2>
-<p>MODHUB TARIMFARMİ20TR, Farming Simulator oyuncuları için hazırlanmış bir mod paylaşım platformudur.</p>
-</div>
-
-<footer>
-© 2026 MODHUB TARIMFARMİ20TR
-<p>Tarımın ve modların adresi! 🌾</p>
+<footer id="hakkimizda">
+<p>© Modhub Tarimfarmi20tr · Farming Simulator mod merkezi</p>
 </footer>
 
 <script>
-function ara(){
-let q=document.getElementById('search').value.toLowerCase();
-document.querySelectorAll('.card').forEach(c=>{
-c.style.display=c.innerText.toLowerCase().includes(q)?'block':'none';
-});
+var aktifOyun='hepsi';
+function filtre(oyun,btn){
+  aktifOyun=oyun;
+  var b=document.querySelectorAll('.filters button');
+  for(var i=0;i<b.length;i++){b[i].classList.remove('active');}
+  if(btn){btn.classList.add('active');}
+  goster();
 }
-function filtre(game){
-document.querySelectorAll('.card').forEach(c=>{
-c.style.display=(game==='hepsi'||c.dataset.game===game)?'block':'none';
-});
-document.getElementById('search').value='';
+function ara(){goster();}
+function goster(){
+  var q=document.getElementById('arama').value.toLowerCase();
+  var kartlar=document.querySelectorAll('#liste .card');
+  var sayac=0;
+  for(var i=0;i<kartlar.length;i++){
+    var k=kartlar[i];
+    var oyunTamam=(aktifOyun==='hepsi'||k.getAttribute('data-oyun')===aktifOyun);
+    var aramaTamam=k.textContent.toLowerCase().indexOf(q)!==-1;
+    var g=oyunTamam&&aramaTamam;
+    k.style.display=g?'':'none';
+    if(g){sayac++;}
+  }
+  document.getElementById('bos').style.display=sayac?'none':'block';
 }
 </script>
-
 </body>
 </html>
