@@ -440,7 +440,21 @@ uyelerEkle();function menuEkle(){
     }
   };
 }
-menuEkle();
+menuEkle();const YOUTUBE_LINK="https://youtube.com/@tarimfarmi20tr?si=iSK0oET79ZXreY9p";
+function youtubeEkle(){
+  const kapat="document.getElementById('drawerBg').classList.remove('open')";
+  const u=document.getElementById("btnUyeler");
+  if(u&&!document.getElementById("btnYt")){
+    u.insertAdjacentHTML("afterend",
+      ' <a id="btnYt" class="chip" href="'+YOUTUBE_LINK+'" target="_blank" rel="noopener" style="display:inline-block;margin-bottom:12px;text-decoration:none">▶️ YouTube</a>');
+  }
+  const d=document.getElementById("drawer");
+  if(d&&!document.getElementById("ytMenu")){
+    d.querySelector("h3").insertAdjacentHTML("afterend",
+      '<a id="ytMenu" href="'+YOUTUBE_LINK+'" target="_blank" rel="noopener" onclick="'+kapat+'" style="display:block;color:#fff;font-size:16px;padding:13px 10px;border-radius:12px;text-decoration:none">▶️ YouTube kanalım</a>');
+  }
+}
+youtubeEkle();
 </script>
 </body>
 </html>
