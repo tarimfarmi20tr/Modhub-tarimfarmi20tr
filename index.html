@@ -63,6 +63,7 @@ select,input,textarea{font:inherit}
   <div class="sp"></div>
   <button class="btn" id="btnAdd" onclick="openAdd()" style="display:none">+ Mod Ekle</button>
   <button class="btn dark" id="btnLogin" onclick="openLogin()">Giriş Yap</button>
+  <button class="btn" id="btnReg" onclick="openM('mReg')">Kayıt Ol</button>
   <button class="btn dark" id="btnLogout" onclick="logout()" style="display:none">Çıkış</button>
 </header>
 
@@ -95,6 +96,17 @@ select,input,textarea{font:inherit}
     <label>E-posta</label><input id="lEmail" type="email" autocomplete="email">
     <label>Şifre</label><input id="lPass" type="password" autocomplete="current-password">
     <br><button class="btn" style="width:100%;margin-top:14px" onclick="login()">Giriş Yap</button>
+  </div>
+</div>
+
+<!-- Kayıt -->
+<div class="modal" id="mReg" onclick="if(event.target===this)closeM('mReg')">
+  <div class="sheet">
+    <h2>Kayıt Ol</h2>
+    <label>E-posta</label><input id="rEmail" type="email" autocomplete="email">
+    <label>Şifre (en az 6 karakter)</label><input id="rPass" type="password" autocomplete="new-password">
+    <label>Şifre tekrar</label><input id="rPass2" type="password" autocomplete="new-password">
+    <button class="btn" style="width:100%;margin-top:16px" id="regBtn" onclick="register()">Kayıt Ol</button>
   </div>
 </div>
 
@@ -206,11 +218,22 @@ async function login(){
   if(error){toast("Giriş başarısız: "+error.message);return}
   closeM("mLogin");toast("Giriş yapıldı");
 }
+async function register(){
+  const email=$("rEmail").value.trim(),pass=$("rPass").value;
+  if(!email||pass.length<6){toast("E-posta ve en az 6 karakterli şifre yaz");return}
+  if(pass!==$("rPass2").value){toast("Şifreler aynı değil");return}
+  const btn=$("regBtn");btn.disabled=true;
+  const {data,error}=await sb.auth.signUp({email,password:pass});
+  btn.disabled=false;
+  if(error){toast("Kayıt başarısız: "+error.message);return}
+  closeM("mReg");$("rPass").value=$("rPass2").value="";
+  toast(data.session?"Kayıt tamam, hoş geldin!":"E-postana gelen onay bağlantısına tıkla");
+}
 async function logout(){await sb.auth.signOut()}
 function applySession(session){
   const email=session?.user?.email;
   isAdmin=!!email&&email.toLowerCase()===ADMIN_EMAIL.toLowerCase();
-  $("btnLogin").style.display=session?"none":"";
+  $("btnLogin").style.display=$("btnReg").style.display=session?"none":"";
   $("btnLogout").style.display=session?"":"none";
   $("btnAdd").style.display=isAdmin?"":"none";
   render();
