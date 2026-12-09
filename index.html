@@ -29,7 +29,15 @@ select,input,textarea{font:inherit}
 .chip.on{background:var(--g2)}
 .grid{display:grid;gap:14px}
 .card{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
-.card img{width:100%;height:220px;object-fit:cover;display:block;background:#111}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:#111;height:220px}
+.gal::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 100%;width:100%;height:220px;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always}
+.gwrap{position:relative}
+.num{position:absolute;right:10px;bottom:10px;background:#000a;border-radius:10px;padding:4px 10px;font-size:13px;font-weight:700;pointer-events:none}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs div{position:relative}
+.thumbs img{width:72px;height:56px;object-fit:cover;border-radius:8px;display:block}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:#d33;color:#fff;font-weight:700}
 .badge{position:absolute;top:12px;right:12px;background:var(--g2);font-weight:800;font-style:italic;padding:8px 14px;border-radius:12px;font-size:20px}
 .info{padding:14px}
 .info h3{font-size:19px}
@@ -102,8 +110,8 @@ select,input,textarea{font:inherit}
     <label>Platform</label>
     <select id="fPlat"><option>Android</option><option>PC</option><option>Android + PC</option></select>
     <label>Açıklama</label><textarea id="fDesc"></textarea>
-    <label>Kapak görseli (dosya seç)</label><input id="fImg" type="file" accept="image/*">
-    <label>veya görsel linki</label><input id="fImgUrl" placeholder="https://...">
+    <label>Görseller (en fazla 4, ilki kapak olur)</label><div class="thumbs" id="thumbs"></div><input id="fImg" type="file" accept="image/*" multiple>
+    <label>veya görsel linkleri (aralarında boşluk bırak)</label><input id="fImgUrl" placeholder="https://... https://...">
     <label>İndirme linki * (Drive, Mediafire vb.)</label><input id="fDl" placeholder="https://...">
     <button class="btn" style="width:100%;margin-top:16px" id="saveBtn" onclick="saveMod()">Kaydet</button>
   </div>
@@ -156,7 +164,7 @@ function render(){
   if(!list.length){$("list").innerHTML='<div class="empty">Henüz mod eklenmedi.</div>';return}
   $("list").innerHTML=list.map(m=>`
     <div class="card">
-      <img src="${esc(m.image_url)||""}" alt="" loading="lazy">
+      ${gallery(m.image_url)}
       <div class="badge">${esc(m.game.replace("FS",""))}</div>
       <div class="info">
         <h3>${esc(m.title)}</h3>
@@ -168,6 +176,22 @@ function render(){
         </div>
       </div>
     </div>`).join("");
+}
+
+/* image_url alanında her satırda bir görsel adresi tutulur */
+const MAX_IMG=4;
+const imgList=s=>(s||"").split(/\s+/).filter(Boolean);
+function gallery(s){
+  const a=imgList(s);
+  return `<div class="gwrap"><div class="gal" onscroll="galNum(this)">${(a.length?a:[""]).map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</div>${a.length>1?`<span class="num">1/${a.length} ›</span>`:""}</div>`;
+}
+function galNum(g){
+  const n=g.nextElementSibling;
+  if(n)n.textContent=(Math.round(g.scrollLeft/g.clientWidth)+1)+"/"+g.children.length+" ›";
+}
+let kept=[];
+function renderThumbs(){
+  $("thumbs").innerHTML=kept.map((u,i)=>`<div><img src="${esc(u)}" alt=""><button type="button" onclick="event.stopPropagation();kept.splice(${i},1);renderThumbs()">✕</button></div>`).join("");
 }
 
 async function download(id){
@@ -197,29 +221,31 @@ sb.auth.onAuthStateChange((_e,s)=>applySession(s));
 function openAdd(){
   editId=null;$("addTitle").textContent="Mod Ekle";
   ["fTitle","fDesc","fImgUrl","fDl"].forEach(i=>$(i).value="");
-  $("fImg").value="";openM("mAdd");
+  $("fImg").value="";kept=[];renderThumbs();openM("mAdd");
 }
 function editMod(id){
   const m=mods.find(x=>x.id===id);editId=id;
   $("addTitle").textContent="Modu Düzenle";
   $("fTitle").value=m.title;$("fGame").value=m.game;$("fCat").value=m.category;$("fPlat").value=m.platform;
-  $("fDesc").value=m.description||"";$("fImgUrl").value=m.image_url||"";$("fDl").value=m.download_url;$("fImg").value="";
+  $("fDesc").value=m.description||"";$("fImgUrl").value="";kept=imgList(m.image_url);renderThumbs();$("fDl").value=m.download_url;$("fImg").value="";
   openM("mAdd");
 }
 async function saveMod(){
   const title=$("fTitle").value.trim(),dl=$("fDl").value.trim();
   if(!title||!dl){toast("Mod adı ve indirme linki zorunlu");return}
+  const files=[...$("fImg").files],links=imgList($("fImgUrl").value);
+  if(kept.length+links.length+files.length>MAX_IMG){toast("En fazla "+MAX_IMG+" görsel ekleyebilirsin");return}
   const btn=$("saveBtn");btn.disabled=true;btn.textContent="Kaydediliyor...";
   try{
-    let image_url=$("fImgUrl").value.trim();
-    const f=$("fImg").files[0];
-    if(f){
+    const urls=[...kept,...links];
+    for(const f of files){
       const ext=(f.name.split(".").pop()||"jpg").toLowerCase();
       const path=Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
       const up=await sb.storage.from("mod-gorselleri").upload(path,f,{contentType:f.type});
       if(up.error)throw up.error;
-      image_url=sb.storage.from("mod-gorselleri").getPublicUrl(path).data.publicUrl;
+      urls.push(sb.storage.from("mod-gorselleri").getPublicUrl(path).data.publicUrl);
     }
+    const image_url=urls.join("\n");
     const row={title,game:$("fGame").value,category:$("fCat").value,platform:$("fPlat").value,
       description:$("fDesc").value.trim(),image_url,download_url:dl};
     const res=editId?await sb.from("mods").update(row).eq("id",editId):await sb.from("mods").insert(row);
