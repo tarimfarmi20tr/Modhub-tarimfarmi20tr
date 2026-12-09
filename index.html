@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modhub-tarimfarmi20tr</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--g:#7ed300;--g2:#6f9e00;--bg:#000;--card:#0e1412;--line:#1f2a26;--tx:#fff;--mut:#9aa7a0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,Roboto,sans-serif;padding-bottom:40px}
+header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#000;z-index:10}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--g2);display:grid;place-items:center;font-size:24px}
+.sp{flex:1}
+.btn{background:var(--g);color:#000;border:0;border-radius:12px;padding:10px 16px;font-weight:700;font-size:15px;cursor:pointer}
+.btn.dark{background:#161d1a;color:#fff;border:1px solid var(--line)}
+.btn.red{background:#d33;color:#fff}
+main{padding:14px;max-width:900px;margin:auto}
+.hero{border-radius:20px;padding:26px 18px;background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.7)),url(banner.jpg) center/cover,#0b1a05;border:1px solid var(--line);margin-bottom:14px}
+.hero h1{font-size:26px}.hero p{color:var(--mut);margin-top:6px}
+.search{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;margin-bottom:18px}
+.search input{flex:1;background:none;border:0;color:#fff;font-size:15px;padding:8px;outline:none;min-width:0}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.row h2{font-size:22px}.mut{color:var(--mut)}
+select,input,textarea{font:inherit}
+.sel{width:100%;background:var(--card);color:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px}
+.chip{white-space:nowrap;background:var(--card);border:1px solid var(--line);color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer}
+.chip.on{background:var(--g2)}
+.grid{display:grid;gap:14px}
+.card{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.card img{width:100%;height:220px;object-fit:cover;display:block;background:#111}
+.badge{position:absolute;top:12px;right:12px;background:var(--g2);font-weight:800;font-style:italic;padding:8px 14px;border-radius:12px;font-size:20px}
+.info{padding:14px}
+.info h3{font-size:19px}
+.info .meta{color:var(--mut);font-size:14px;margin:4px 0 10px}
+.info p{color:#cfd8d3;font-size:14px;margin-bottom:12px;white-space:pre-line}
+.acts{display:flex;gap:8px}
+.empty{text-align:center;color:var(--mut);padding:50px 0}
+.modal{position:fixed;inset:0;background:#000c;display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal.open{display:flex}
+.sheet{background:#0b100e;border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:600px;max-height:92vh;overflow:auto;padding:18px}
+.sheet h2{margin-bottom:14px}
+.sheet label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.sheet input,.sheet select,.sheet textarea{width:100%;background:var(--card);color:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.sheet textarea{min-height:90px}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;padding:12px 18px;border-radius:12px;z-index:99;display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🚜</div>
+  <div class="sp"></div>
+  <button class="btn" id="btnAdd" onclick="openAdd()" style="display:none">+ Mod Ekle</button>
+  <button class="btn dark" id="btnLogin" onclick="openLogin()">Giriş Yap</button>
+  <button class="btn dark" id="btnLogout" onclick="logout()" style="display:none">Çıkış</button>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>Modhub-tarimfarmi20tr</h1>
+    <p>Tarımın En Güçlü Mod Platformu</p>
+  </div>
+
+  <div class="search">
+    <input id="q" placeholder="Mod ara... (Örn: traktör, dorse, balya)" oninput="render()">
+    <button class="btn" onclick="render()">ARA</button>
+  </div>
+
+  <div class="row"><h2>⭐ Modları keşfet</h2><span class="mut" id="count">0 mod</span></div>
+
+  <select class="sel" id="sort" onchange="render()">
+    <option value="new">🆕 En yeni</option>
+    <option value="dl">⬇ En çok indirilen</option>
+  </select>
+
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="list"></div>
+</main>
+
+<!-- Giriş -->
+<div class="modal" id="mLogin" onclick="if(event.target===this)closeM('mLogin')">
+  <div class="sheet">
+    <h2>Yönetici Girişi</h2>
+    <label>E-posta</label><input id="lEmail" type="email" autocomplete="email">
+    <label>Şifre</label><input id="lPass" type="password" autocomplete="current-password">
+    <br><button class="btn" style="width:100%;margin-top:14px" onclick="login()">Giriş Yap</button>
+  </div>
+</div>
+
+<!-- Mod ekle / düzenle -->
+<div class="modal" id="mAdd" onclick="if(event.target===this)closeM('mAdd')">
+  <div class="sheet">
+    <h2 id="addTitle">Mod Ekle</h2>
+    <label>Mod adı *</label><input id="fTitle">
+    <label>Oyun *</label>
+    <select id="fGame"><option>FS26</option><option>FS25</option><option>FS23</option><option>FS22</option><option>FS20</option></select>
+    <label>Kategori</label>
+    <select id="fCat"><option>Traktörler</option><option>Kamyonlar</option><option>Dorseler</option><option>Biçerdöverler</option><option>Aletler</option><option>Balya</option><option>Haritalar</option><option>Diğer</option></select>
+    <label>Platform</label>
+    <select id="fPlat"><option>Android</option><option>PC</option><option>Android + PC</option></select>
+    <label>Açıklama</label><textarea id="fDesc"></textarea>
+    <label>Kapak görseli (dosya seç)</label><input id="fImg" type="file" accept="image/*">
+    <label>veya görsel linki</label><input id="fImgUrl" placeholder="https://...">
+    <label>İndirme linki * (Drive, Mediafire vb.)</label><input id="fDl" placeholder="https://...">
+    <button class="btn" style="width:100%;margin-top:16px" id="saveBtn" onclick="saveMod()">Kaydet</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ====== BURAYI DOLDUR ====== */
+const SUPABASE_URL = "https://fhjvkdzlepjjfbiryped.supabase.co";
+const SUPABASE_ANON_KEY = "ANON_KEY_BURAYA";
+const ADMIN_EMAIL = "SENIN_EPOSTAN@gmail.com";
+/* =========================== */
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let mods = [], game = "ALL", isAdmin = false, editId = null;
+const GAMES = ["FS26","FS25","FS23","FS22","FS20"];
+
+const $ = id => document.getElementById(id);
+const esc = s => (s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2600)}
+function openM(id){$(id).classList.add("open")}
+function closeM(id){$(id).classList.remove("open")}
+function openLogin(){openM("mLogin")}
+
+function ago(d){
+  const s=(Date.now()-new Date(d))/1000;
+  if(s<3600)return Math.max(1,Math.floor(s/60))+" dk önce";
+  if(s<86400)return Math.floor(s/3600)+" sa önce";
+  return Math.floor(s/86400)+" gün önce";
+}
+
+async function loadMods(){
+  const {data,error}=await sb.from("mods").select("*").order("created_at",{ascending:false});
+  if(error){toast("Modlar yüklenemedi: "+error.message);return}
+  mods=data||[];render();
+}
+
+function renderChips(){
+  const items=[["ALL","Tüm oyunlar"],...GAMES.map(g=>[g,g])];
+  $("chips").innerHTML=items.map(([k,v])=>`<button class="chip ${game===k?"on":""}" onclick="game='${k}';render()">${v}</button>`).join("");
+}
+
+function render(){
+  renderChips();
+  const q=$("q").value.trim().toLowerCase();
+  let list=mods.filter(m=>(game==="ALL"||m.game===game)&&(!q||(m.title+" "+(m.description||"")+" "+m.category).toLowerCase().includes(q)));
+  if($("sort").value==="dl")list.sort((a,b)=>b.downloads-a.downloads);
+  $("count").textContent=list.length+" mod";
+  if(!list.length){$("list").innerHTML='<div class="empty">Henüz mod eklenmedi.</div>';return}
+  $("list").innerHTML=list.map(m=>`
+    <div class="card">
+      <img src="${esc(m.image_url)||""}" alt="" loading="lazy">
+      <div class="badge">${esc(m.game.replace("FS",""))}</div>
+      <div class="info">
+        <h3>${esc(m.title)}</h3>
+        <div class="meta">${esc(m.category)} · ${esc(m.platform)} · ${ago(m.created_at)} · ⬇ ${m.downloads}</div>
+        ${m.description?`<p>${esc(m.description)}</p>`:""}
+        <div class="acts">
+          <button class="btn" onclick="download('${m.id}')">⬇ İndir</button>
+          ${isAdmin?`<button class="btn dark" onclick="editMod('${m.id}')">Düzenle</button><button class="btn red" onclick="delMod('${m.id}')">Sil</button>`:""}
+        </div>
+      </div>
+    </div>`).join("");
+}
+
+async function download(id){
+  const m=mods.find(x=>x.id===id);if(!m)return;
+  sb.rpc("mod_indir",{mod_id:id}).then(()=>{m.downloads++;render()});
+  window.open(m.download_url,"_blank");
+}
+
+/* ---- Auth ---- */
+async function login(){
+  const {error}=await sb.auth.signInWithPassword({email:$("lEmail").value.trim(),password:$("lPass").value});
+  if(error){toast("Giriş başarısız: "+error.message);return}
+  closeM("mLogin");toast("Giriş yapıldı");
+}
+async function logout(){await sb.auth.signOut()}
+function applySession(session){
+  const email=session?.user?.email;
+  isAdmin=!!email&&email.toLowerCase()===ADMIN_EMAIL.toLowerCase();
+  $("btnLogin").style.display=session?"none":"";
+  $("btnLogout").style.display=session?"":"none";
+  $("btnAdd").style.display=isAdmin?"":"none";
+  render();
+}
+sb.auth.onAuthStateChange((_e,s)=>applySession(s));
+
+/* ---- Mod ekle / düzenle / sil ---- */
+function openAdd(){
+  editId=null;$("addTitle").textContent="Mod Ekle";
+  ["fTitle","fDesc","fImgUrl","fDl"].forEach(i=>$(i).value="");
+  $("fImg").value="";openM("mAdd");
+}
+function editMod(id){
+  const m=mods.find(x=>x.id===id);editId=id;
+  $("addTitle").textContent="Modu Düzenle";
+  $("fTitle").value=m.title;$("fGame").value=m.game;$("fCat").value=m.category;$("fPlat").value=m.platform;
+  $("fDesc").value=m.description||"";$("fImgUrl").value=m.image_url||"";$("fDl").value=m.download_url;$("fImg").value="";
+  openM("mAdd");
+}
+async function saveMod(){
+  const title=$("fTitle").value.trim(),dl=$("fDl").value.trim();
+  if(!title||!dl){toast("Mod adı ve indirme linki zorunlu");return}
+  const btn=$("saveBtn");btn.disabled=true;btn.textContent="Kaydediliyor...";
+  try{
+    let image_url=$("fImgUrl").value.trim();
+    const f=$("fImg").files[0];
+    if(f){
+      const ext=(f.name.split(".").pop()||"jpg").toLowerCase();
+      const path=Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+      const up=await sb.storage.from("mod-gorselleri").upload(path,f,{contentType:f.type});
+      if(up.error)throw up.error;
+      image_url=sb.storage.from("mod-gorselleri").getPublicUrl(path).data.publicUrl;
+    }
+    const row={title,game:$("fGame").value,category:$("fCat").value,platform:$("fPlat").value,
+      description:$("fDesc").value.trim(),image_url,download_url:dl};
+    const res=editId?await sb.from("mods").update(row).eq("id",editId):await sb.from("mods").insert(row);
+    if(res.error)throw res.error;
+    closeM("mAdd");toast(editId?"Mod güncellendi":"Mod eklendi");await loadMods();
+  }catch(e){toast("Hata: "+(e.message||e))}
+  btn.disabled=false;btn.textContent="Kaydet";
+}
+async function delMod(id){
+  if(!confirm("Bu mod silinsin mi?"))return;
+  const {error}=await sb.from("mods").delete().eq("id",id);
+  if(error){toast("Silinemedi: "+error.message);return}
+  toast("Silindi");loadMods();
+}
+
+sb.auth.getSession().then(({data})=>applySession(data.session));
+loadMods();
+</script>
+</body>
+</html>
