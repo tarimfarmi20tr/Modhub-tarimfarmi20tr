@@ -454,7 +454,22 @@ function youtubeEkle(){
       '<a id="ytMenu" href="'+YOUTUBE_LINK+'" target="_blank" rel="noopener" onclick="'+kapat+'" style="display:block;color:#fff;font-size:16px;padding:13px 10px;border-radius:12px;text-decoration:none">▶️ YouTube kanalım</a>');
   }
 }
-youtubeEkle();
+youtubeEkle();const INSTAGRAM_LINK="https://www.instagram.com/tarimfarmi20tr.modding?hvrq=a2NjejZuOG44b3Bw";
+function instagramEkle(){
+  const kapat="document.getElementById('drawerBg').classList.remove('open')";
+  const yt=document.getElementById("btnYt")||document.getElementById("btnUyeler");
+  if(yt&&!document.getElementById("btnIg")){
+    yt.insertAdjacentHTML("afterend",
+      ' <a id="btnIg" class="chip" href="'+INSTAGRAM_LINK+'" target="_blank" rel="noopener" style="display:inline-block;margin-bottom:12px;text-decoration:none">📸 Instagram</a>');
+  }
+  const d=document.getElementById("drawer");
+  if(d&&!document.getElementById("igMenu")){
+    const ref=document.getElementById("ytMenu")||d.querySelector("h3");
+    ref.insertAdjacentHTML("afterend",
+      '<a id="igMenu" href="'+INSTAGRAM_LINK+'" target="_blank" rel="noopener" onclick="'+kapat+'" style="display:block;color:#fff;font-size:16px;padding:13px 10px;border-radius:12px;text-decoration:none">📸 Instagram</a>');
+  }
+}
+instagramEkle();
 </script>
 </body>
 </html>
