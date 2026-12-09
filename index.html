@@ -371,6 +371,28 @@ function rozetEkle() {
 
 rozetEkle();
 new MutationObserver(rozetEkle).observe(document.body, { childList: true, subtree: true });
+  function uyelerEkle(){
+  const hedef=document.querySelector(".search");
+  if(!hedef||document.getElementById("btnUyeler"))return;
+  hedef.insertAdjacentHTML("beforebegin",
+    '<button class="chip" id="btnUyeler" style="margin-bottom:12px">👥 Üyeler</button>');
+  document.body.insertAdjacentHTML("beforeend",
+    '<div class="modal" id="mUye" onclick="if(event.target===this)this.classList.remove(\'open\')">'+
+    '<div class="sheet" style="text-align:center"><h2>👥 Üyeler</h2>'+
+    '<div id="uyeSayi" style="font-size:48px;font-weight:800;color:var(--g);margin:10px 0">…</div>'+
+    '<p class="mut">kayıtlı üye</p>'+
+    '<button class="btn dark" style="margin-top:16px" onclick="document.getElementById(\'mUye\').classList.remove(\'open\')">Kapat</button>'+
+    '</div></div>');
+  document.getElementById("btnUyeler").onclick=async()=>{
+    document.getElementById("mUye").classList.add("open");
+    const s=document.getElementById("uyeSayi");
+    try{
+      const {data,error}=await sb.rpc("uye_sayisi");
+      s.textContent=(error||data==null)?"?":data;
+    }catch(e){s.textContent="?";}
+  };
+}
+uyelerEkle();
 </script>
 </body>
 </html>
