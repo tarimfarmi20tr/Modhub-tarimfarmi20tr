@@ -392,7 +392,55 @@ new MutationObserver(rozetEkle).observe(document.body, { childList: true, subtre
     }catch(e){s.textContent="?";}
   };
 }
-uyelerEkle();
+uyelerEkle();function menuEkle(){
+  const h=document.querySelector("header");
+  if(!h||document.getElementById("btnMenu"))return;
+  document.head.insertAdjacentHTML("beforeend","<style>"+
+    "#drawerBg{position:fixed;inset:0;background:#000a;z-index:60;display:none}"+
+    "#drawerBg.open{display:block}"+
+    "#drawer{position:absolute;top:0;left:0;bottom:0;width:78%;max-width:320px;background:#0b100e;border-right:1px solid var(--line);padding:18px 14px;overflow:auto}"+
+    "#drawer h3{font-size:18px;margin-bottom:14px}"+
+    "#drawer button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;font-size:16px;padding:13px 10px;border-radius:12px;cursor:pointer}"+
+    "#drawer button:active{background:var(--card)}"+
+    "#drawer .et{font-size:12px;color:var(--mut);margin:14px 10px 4px}"+
+    "</style>");
+  h.insertAdjacentHTML("afterbegin",'<button class="sbtn" id="btnMenu" aria-label="Menü">☰</button>');
+  document.body.insertAdjacentHTML("beforeend",
+    '<div id="drawerBg"><div id="drawer">'+
+    '<h3>🚜 Menü</h3>'+
+    '<button data-a="top">🏠 Ana sayfa</button>'+
+    '<button data-a="mods">⭐ Modları keşfet</button>'+
+    '<button data-a="search">🔍 Mod ara</button>'+
+    '<button data-a="uye">👥 Üyeler</button>'+
+    '<div class="et">OYUNLAR</div>'+
+    '<button data-g="Tüm oyunlar">Tüm oyunlar</button>'+
+    '<button data-g="FS26">FS26</button>'+
+    '<button data-g="FS25">FS25</button>'+
+    '<button data-g="FS23">FS23</button>'+
+    '<button data-g="FS22">FS22</button>'+
+    '</div></div>');
+  const bg=document.getElementById("drawerBg");
+  const kapat=()=>bg.classList.remove("open");
+  document.getElementById("btnMenu").onclick=()=>bg.classList.add("open");
+  bg.onclick=e=>{
+    if(e.target===bg){kapat();return;}
+    const b=e.target.closest("button");
+    if(!b)return;
+    kapat();
+    const a=b.dataset.a,g=b.dataset.g;
+    const grid=document.querySelector(".grid");
+    if(a==="top")window.scrollTo({top:0,behavior:"smooth"});
+    else if(a==="mods"){grid&&grid.scrollIntoView({behavior:"smooth"});}
+    else if(a==="search"){if(typeof goSearch==="function")goSearch();}
+    else if(a==="uye"){const u=document.getElementById("btnUyeler");u&&u.click();}
+    else if(g){
+      const c=[...document.querySelectorAll(".chip")].find(x=>x.textContent.trim().includes(g));
+      c&&c.click();
+      grid&&setTimeout(()=>grid.scrollIntoView({behavior:"smooth"}),150);
+    }
+  };
+}
+menuEkle();
 </script>
 </body>
 </html>
