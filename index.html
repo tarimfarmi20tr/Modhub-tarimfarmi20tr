@@ -330,6 +330,47 @@ async function delMod(id){
 
 sb.auth.getSession().then(({data})=>applySession(data.session));
 loadMods();
+</script> <style>
+  .yeni-rozet {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 20;
+    background: #7ed800;
+    color: #000;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+</style>
+
+<script>
+function rozetEkle() {
+  const MAX_GUN = 3;
+  document.querySelectorAll('*').forEach(el => {
+    if (el.children.length || el.dataset.yeniKontrol) return;
+    const m = el.textContent.match(/(\d+)\s*(dk|saat|gün)\s*önce/i);
+    if (!m) return;
+    el.dataset.yeniKontrol = '1';
+
+    const sayi = parseInt(m[1], 10);
+    const birim = m[2].toLowerCase();
+    const yeni = birim !== 'gün' || sayi <= MAX_GUN;
+    if (!yeni) return;
+
+    let kart = el;
+    while (kart && !kart.querySelector('img')) kart = kart.parentElement;
+    if (!kart || kart.querySelector('.yeni-rozet')) return;
+
+    if (getComputedStyle(kart).position === 'static') kart.style.position = 'relative';
+    kart.insertAdjacentHTML('afterbegin', '<span class="yeni-rozet">🆕 Yeni</span>');
+  });
+}
+
+rozetEkle();
+new MutationObserver(rozetEkle).observe(document.body, { childList: true, subtree: true });
 </script>
 </body>
 </html>
