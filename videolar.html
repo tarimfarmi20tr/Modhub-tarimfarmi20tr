@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videolar - TARİMFARMİ20TR MODHUB</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2e7d32">
+<style>
+:root{--g:#7ed300;--g2:#6f9e00;--bg:#000;--card:#0e1412;--line:#1f2a26;--tx:#fff;--mut:#9aa7a0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,Roboto,sans-serif;padding-bottom:40px}
+header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--g2);display:grid;place-items:center;font-size:24px;text-decoration:none}
+.tabs{display:flex;gap:8px;padding:14px 14px 0;max-width:900px;margin:auto}
+.tab{flex:1;text-align:center;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:#fff;text-decoration:none;font-weight:800;font-size:16px}
+.tab.on{background:var(--g);color:#000;border-color:var(--g)}
+main{padding:14px;max-width:900px;margin:auto}
+h1{font-size:24px;margin:6px 0 12px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px}
+.chip{white-space:nowrap;background:var(--card);border:1px solid var(--line);color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;font-size:15px;cursor:pointer}
+.chip.on{background:var(--g2)}
+.grid{display:grid;gap:14px}
+.card{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.player{position:relative;aspect-ratio:16/9;background:#111;cursor:pointer}
+.player img,.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.play{position:absolute;inset:0;display:grid;place-items:center}
+.play span{width:64px;height:64px;border-radius:50%;background:#000a;display:grid;place-items:center;font-size:28px;color:var(--g)}
+.badge{position:absolute;top:12px;right:12px;background:var(--g2);font-weight:800;font-style:italic;padding:6px 14px;border-radius:12px;font-size:18px}
+.info{padding:14px}
+.info h3{font-size:18px}
+.info p{color:var(--mut);font-size:14px;margin-top:4px}
+.empty{text-align:center;color:var(--mut);padding:50px 0}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="./">🚜</a>
+  <b style="font-size:17px">TARİMFARMİ20TR MODHUB</b>
+</header>
+<div class="tabs">
+  <a class="tab" href="./">⭐ Modlar</a>
+  <a class="tab on" href="videolar.html">🎬 Videolar</a>
+</div>
+<main>
+  <h1>🎬 Videolar</h1>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+var GAMES = ["Tüm oyunlar","FS26","FS25","FS23","FS22","FS20"];
+var videos = [], current = "Tüm oyunlar";
+
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function ytId(u){
+  u = String(u || "").trim();
+  if (/^[\w-]{11}$/.test(u)) return u;
+  var m = u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);
+  return m ? m[1] : "";
+}
+function renderChips(){
+  var box = document.getElementById("chips");
+  box.innerHTML = "";
+  GAMES.forEach(function(g){
+    var b = document.createElement("button");
+    b.className = "chip" + (g === current ? " on" : "");
+    b.textContent = g;
+    b.onclick = function(){ current = g; renderChips(); renderGrid(); };
+    box.appendChild(b);
+  });
+}
+function renderGrid(){
+  var grid = document.getElementById("grid");
+  var list = videos.filter(function(v){
+    return ytId(v.url) && (current === "Tüm oyunlar" || v.game === current);
+  });
+  if (!list.length){
+    grid.innerHTML = '<div class="empty">Henüz video yok.</div>';
+    return;
+  }
+  grid.innerHTML = "";
+  list.forEach(function(v){
+    var id = ytId(v.url);
+    var card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML =
+      '<div class="player" data-id="' + esc(id) + '">' +
+        '<img loading="lazy" alt="" src="https://img.youtube.com/vi/' + esc(id) + '/hqdefault.jpg">' +
+        '<div class="play"><span>▶</span></div>' +
+        (v.game ? '<div class="badge">' + esc(v.game) + '</div>' : '') +
+      '</div>' +
+      '<div class="info"><h3>' + esc(v.title) + '</h3>' +
+      (v.date ? '<p>' + esc(v.date) + '</p>' : '') + '</div>';
+    card.querySelector(".player").onclick = function(){
+      this.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(id) +
+        '?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+      this.onclick = null;
+    };
+    grid.appendChild(card);
+  });
+}
+renderChips();
+fetch("videos.json?v=" + Date.now())
+  .then(function(r){ return r.json(); })
+  .then(function(d){ videos = Array.isArray(d) ? d : []; renderGrid(); })
+  .catch(function(){ document.getElementById("grid").innerHTML = '<div class="empty">Videolar yüklenemedi.</div>'; });
+</script>
+</body>
+</html>
