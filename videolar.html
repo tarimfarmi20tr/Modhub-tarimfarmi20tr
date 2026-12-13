@@ -31,6 +31,15 @@ h1{font-size:24px;margin:6px 0 12px}
 .info h3{font-size:18px}
 .info p{color:var(--mut);font-size:14px;margin-top:4px}
 .empty{text-align:center;color:var(--mut);padding:50px 0}
+.addbtn{width:100%;background:var(--g);color:#000;border:0;border-radius:14px;padding:13px;font-weight:800;font-size:16px;margin-bottom:12px;cursor:pointer}
+.form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:16px;display:grid;gap:10px}
+.form[hidden],.form [hidden]{display:none}
+.form input,.form select,.form textarea{width:100%;background:#000;color:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px}
+.form textarea{height:150px;font-family:monospace;font-size:12px}
+.form button,.form a.gh{background:var(--g);color:#000;border:0;border-radius:12px;padding:12px;font-weight:800;font-size:15px;text-align:center;text-decoration:none;cursor:pointer}
+.form a.gh{background:#161d1a;color:#fff;border:1px solid var(--line)}
+.form .hint{color:var(--mut);font-size:13px;line-height:1.5}
+.err{color:#ff6b6b;font-size:14px}
 </style>
 </head>
 <body>
@@ -44,6 +53,20 @@ h1{font-size:24px;margin:6px 0 12px}
 </div>
 <main>
   <h1>🎬 Videolar</h1>
+  <button class="addbtn" id="addbtn">+ Video Ekle</button>
+  <div class="form" id="form" hidden>
+    <input id="f-title" placeholder="Video başlığı *">
+    <input id="f-url" placeholder="YouTube linki *" inputmode="url">
+    <select id="f-game"><option>FS26</option><option>FS25</option><option>FS23</option><option>FS22</option><option>FS20</option></select>
+    <div class="err" id="f-err" hidden></div>
+    <button id="f-make">Hazırla</button>
+    <div id="f-out-box" hidden>
+      <textarea id="f-out" readonly></textarea>
+      <button id="f-copy" style="margin-top:10px;width:100%">1) Tümünü kopyala</button>
+      <a class="gh" id="f-gh" target="_blank" rel="noopener" style="display:block;margin-top:10px">2) GitHub'da videos.json'u aç</a>
+      <p class="hint">GitHub'da dosya içine dokun, Tümünü seç, sil ve yapıştır. Sonra Değişiklikleri kaydet de. 1-2 dakikada videon yayında olur.</p>
+    </div>
+  </div>
   <div class="chips" id="chips"></div>
   <div class="grid" id="grid"></div>
 </main>
@@ -108,6 +131,35 @@ fetch("videos.json?v=" + Date.now())
   .then(function(r){ return r.json(); })
   .then(function(d){ videos = Array.isArray(d) ? d : []; renderGrid(); })
   .catch(function(){ document.getElementById("grid").innerHTML = '<div class="empty">Videolar yüklenemedi.</div>'; });
+
+var GH_EDIT = "https://github.com/tarimfarmi20tr/Modhub-tarimfarmi20tr/edit/main/videos.json";
+document.getElementById("addbtn").onclick = function(){
+  var f = document.getElementById("form");
+  f.hidden = !f.hidden;
+};
+document.getElementById("f-make").onclick = function(){
+  var title = document.getElementById("f-title").value.trim();
+  var url = document.getElementById("f-url").value.trim();
+  var game = document.getElementById("f-game").value;
+  var err = document.getElementById("f-err");
+  err.hidden = true;
+  if (!title){ err.textContent = "Başlık yaz."; err.hidden = false; return; }
+  if (!ytId(url)){ err.textContent = "Geçerli bir YouTube linki yapıştır."; err.hidden = false; return; }
+  var date = new Date().toLocaleDateString("tr-TR", {day:"numeric", month:"long", year:"numeric"});
+  var all = [{title: title, url: url, game: game, date: date}].concat(videos);
+  var out = document.getElementById("f-out");
+  out.value = JSON.stringify(all, null, 2);
+  document.getElementById("f-gh").href = GH_EDIT;
+  document.getElementById("f-out-box").hidden = false;
+};
+document.getElementById("f-copy").onclick = function(){
+  var out = document.getElementById("f-out");
+  var btn = this;
+  function done(){ btn.textContent = "Kopyalandı ✓"; }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(out.value).then(done, function(){ out.select(); document.execCommand("copy"); done(); });
+  } else { out.select(); document.execCommand("copy"); done(); }
+};
 </script>
 </body>
 </html>
