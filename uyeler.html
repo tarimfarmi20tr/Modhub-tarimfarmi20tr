@@ -1,93 +1,153 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MX4V4PJ2"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Üyeler - Modhub-tarimfarmi20tr</title>
+<meta name="theme-color" content="#2e7d32">
+<title>Üyeler - Modhub</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--g:#7ed300;--g2:#6f9e00;--bg:#000;--card:#0e1412;--line:#1f2a26;--tx:#fff;--mut:#9aa7a0}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#000;color:#fff;font-family:system-ui,Roboto,sans-serif;padding-bottom:40px}
-header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#000;z-index:5}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,Roboto,sans-serif;padding-bottom:40px}
+header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
 .logo{width:44px;height:44px;border-radius:12px;background:var(--g2);display:grid;place-items:center;font-size:24px}
-header h1{font-size:20px;flex:1}
-.btn{background:var(--g);color:#000;border:0;border-radius:12px;padding:10px 16px;font-weight:700;font-size:15px;text-decoration:none}
+.sp{flex:1}
+h1{font-size:20px}
+.btn{background:var(--g);color:#000;border:0;border-radius:12px;padding:10px 16px;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer}
 main{padding:14px;max-width:900px;margin:auto}
-.search{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;margin-bottom:14px}
-.search input{flex:1;background:none;border:0;color:#fff;font-size:15px;padding:8px;outline:none;min-width:0}
-.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.row h2{font-size:22px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center}
+.stat b{display:block;font-size:24px;color:var(--g)}
+.stat span{font-size:12px;color:var(--mut)}
+.search{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;margin-bottom:14px}
+.search input{width:100%;background:none;border:0;color:#fff;font-size:15px;padding:8px;outline:none}
+h2{font-size:22px;margin-bottom:10px}
 .mut{color:var(--mut)}
-.grid{display:grid;gap:10px}
+.list{display:grid;gap:10px}
 .u{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
-.av{width:48px;height:48px;border-radius:50%;background:var(--g2);display:grid;place-items:center;font-weight:800;font-size:20px;color:#000;overflow:hidden;flex:none}
+.av{width:44px;height:44px;border-radius:50%;background:var(--g2);display:grid;place-items:center;font-weight:800;font-size:18px;color:#000;flex:none;overflow:hidden}
 .av img{width:100%;height:100%;object-fit:cover}
-.u b{display:block;font-size:16px}
-.u small{color:var(--mut);font-size:13px}
-.empty{text-align:center;color:var(--mut);padding:50px 0}
+.u .n{font-weight:700;word-break:break-word}
+.u .d{font-size:13px;color:var(--mut)}
+.err{background:#2a0f0f;border:1px solid #d33;border-radius:14px;padding:14px;color:#ffb4b4;white-space:pre-wrap;word-break:break-word;font-size:14px}
+.center{text-align:center;padding:40px 0}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">🚜</div>
   <h1>👥 Üyeler</h1>
-  <a class="btn" href="./">Ana Sayfa</a>
+  <div class="sp"></div>
+  <a class="btn" href="index.html">Ana Sayfa</a>
 </header>
+
 <main>
-  <div class="search"><input id="q" placeholder="Üye ara..."></div>
-  <div class="row"><h2>Üyeler</h2><span class="mut" id="cnt"></span></div>
-  <div class="grid" id="list"><div class="empty">Yükleniyor...</div></div>
+  <div class="stats">
+    <div class="stat"><b id="sTop">-</b><span>Toplam üye</span></div>
+    <div class="stat"><b id="sBugun">-</b><span>Bugün katılan</span></div>
+    <div class="stat"><b id="sHafta">-</b><span>Son 7 gün</span></div>
+  </div>
+
+  <div class="search"><input id="q" placeholder="Üye ara..." autocomplete="off"></div>
+  <h2>Üyeler</h2>
+  <div id="list" class="list"><div class="center mut">Yükleniyor...</div></div>
 </main>
 
 <script>
-/* index.html içindeki Supabase bilgilerini buraya aynen yapıştır */
-var SUPABASE_URL = "BURAYA_URL";
-var SUPABASE_KEY = "BURAYA_ANON_KEY";
-/* Üyelerin tutulduğu tablo adı */
-var TABLE = "profiles";
+/* ====== BURAYI KENDİ BİLGİLERİNLE DOLDUR (index.html'deki ile aynı) ====== */
+var SUPABASE_URL = "https://fhjvkdzlepjjfbiryped.supabase.co";       // örn: https://xxxx.supabase.co
+var SUPABASE_KEY = "sb_publishable_amNuze7KyBJU9RV4ySycWA_4MowzHo-";           // anon public key
+var TABLO        = "profiles";                  // Supabase'deki tablo adı
+/* ======================================================================== */
 
-var all = [];
-var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+var listEl = document.getElementById("list");
+var uyeler = [];
 
-function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-
-function render(){
-  var t = document.getElementById("q").value.trim().toLowerCase();
-  var items = all.filter(function(u){
-    return !t || (u._name||"").toLowerCase().indexOf(t) > -1;
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
   });
-  document.getElementById("cnt").textContent = items.length + " üye";
-  var box = document.getElementById("list");
-  if(!items.length){ box.innerHTML = '<div class="empty">Üye bulunamadı</div>'; return; }
-  box.innerHTML = items.map(function(u){
-    var av = u.avatar_url ? '<img src="'+esc(u.avatar_url)+'" alt="">' : esc((u._name||"?").charAt(0).toUpperCase());
-    var d = u.created_at ? new Date(u.created_at).toLocaleDateString("tr-TR") : "";
-    return '<div class="u"><div class="av">'+av+'</div><div><b>'+esc(u._name)+'</b>'+(d?'<small>Katılma: '+d+'</small>':'')+'</div></div>';
+}
+function hataGoster(msg){
+  listEl.innerHTML = '<div class="err">⚠️ Üyeler yüklenemedi\n\n' + esc(msg) + '</div>';
+  ["sTop","sBugun","sHafta"].forEach(function(id){ document.getElementById(id).textContent = "-"; });
+}
+function adBul(u){
+  return u._name || u.kullanici_adi || u.username || u.ad || u.isim || u.name ||
+         u.full_name || (u.email ? u.email.split("@")[0] : "") || "Üye";
+}
+function tarihBul(u){ return u.created_at || u.tarih || u.katilma_tarihi || u.inserted_at || null; }
+function fotoBul(u){ return u.avatar_url || u.foto || u.photo || u.resim || ""; }
+
+function istatistik(){
+  var simdi = new Date();
+  var bugunBas = new Date(simdi.getFullYear(), simdi.getMonth(), simdi.getDate());
+  var haftaBas = new Date(bugunBas.getTime() - 6 * 86400000);
+  var bugun = 0, hafta = 0;
+  uyeler.forEach(function(u){
+    var t = tarihBul(u); if(!t) return;
+    var d = new Date(t); if(isNaN(d)) return;
+    if(d >= bugunBas) bugun++;
+    if(d >= haftaBas) hafta++;
+  });
+  document.getElementById("sTop").textContent = uyeler.length;
+  document.getElementById("sBugun").textContent = bugun;
+  document.getElementById("sHafta").textContent = hafta;
+}
+
+function ciz(){
+  var q = document.getElementById("q").value.trim().toLowerCase();
+  var f = uyeler.filter(function(u){ return adBul(u).toLowerCase().indexOf(q) > -1; });
+  if(!f.length){
+    listEl.innerHTML = '<div class="center mut">' + (uyeler.length ? "Sonuç bulunamadı." : "Henüz üye yok.") + '</div>';
+    return;
+  }
+  listEl.innerHTML = f.map(function(u){
+    var ad = adBul(u), t = tarihBul(u), foto = fotoBul(u);
+    var tarih = "";
+    if(t){ var d = new Date(t); if(!isNaN(d)) tarih = "Katıldı: " + d.toLocaleDateString("tr-TR"); }
+    var av = foto ? '<img src="' + esc(foto) + '" alt="">' : esc(ad.charAt(0).toUpperCase());
+    return '<div class="u"><div class="av">' + av + '</div><div><div class="n">' +
+           esc(ad) + '</div><div class="d">' + esc(tarih) + '</div></div></div>';
   }).join("");
 }
 
-async function load(){
-  var r = await sb.from(TABLE).select("*").order("created_at",{ascending:false});
-  if(r.error){
-    document.getElementById("list").innerHTML = '<div class="empty">Üyeler yüklenemedi: '+esc(r.error.message)+'</div>';
-    return;
+async function yukle(){
+  try{
+    if(typeof supabase === "undefined") throw new Error("Supabase kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.");
+    if(SUPABASE_URL.indexOf("BURAYA") > -1 || SUPABASE_KEY.indexOf("BURAYA") > -1)
+      throw new Error("Dosyanın başındaki SUPABASE_URL ve SUPABASE_KEY alanlarını doldurman gerekiyor.");
+
+    var client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    var zaman = new Promise(function(_, rej){
+      setTimeout(function(){ rej(new Error("Sunucu 10 saniyede cevap vermedi (zaman aşımı).")); }, 10000);
+    });
+    var sonuc = await Promise.race([client.from(TABLO).select("*"), zaman]);
+
+    if(sonuc.error){
+      var m = sonuc.error.message || "Bilinmeyen hata";
+      if(/permission|policy|RLS/i.test(m) || sonuc.error.code === "42501")
+        m += "\n\nİpucu: Supabase'de bu tablo için RLS politikası eksik. Authentication > Policies bölümünden anon rolüne SELECT izni ver.";
+      if(/does not exist|relation|schema cache/i.test(m))
+        m += "\n\nİpucu: '" + TABLO + "' adında bir tablo bulunamadı. Tablo adını kontrol et.";
+      throw new Error(m);
+    }
+
+    uyeler = sonuc.data || [];
+    uyeler.sort(function(a, b){
+      return new Date(tarihBul(b) || 0) - new Date(tarihBul(a) || 0);
+    });
+    istatistik();
+    ciz();
+  }catch(e){
+    hataGoster(e.message || String(e));
   }
-  all = (r.data||[]).map(function(u){
-    u._name = u.username || u.display_name || u.name || u.full_name || (u.email ? u.email.split("@")[0] : "Üye");
-    return u;
-  });
-  render();
 }
 
-document.getElementById("q").addEventListener("input", render);
-load();
+document.getElementById("q").addEventListener("input", ciz);
+yukle();
 </script>
 </body>
 </html>
