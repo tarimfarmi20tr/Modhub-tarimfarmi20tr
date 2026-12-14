@@ -33,6 +33,7 @@ h1{font-size:24px;margin:6px 0 12px}
 .play{position:absolute;inset:0;display:grid;place-items:center}
 .play span{width:64px;height:64px;border-radius:50%;background:#000a;display:grid;place-items:center;font-size:28px;color:var(--g)}
 .badge{position:absolute;top:12px;right:12px;background:var(--g2);font-weight:800;font-style:italic;padding:6px 14px;border-radius:12px;font-size:18px}
+.newbadge{position:absolute;top:12px;left:12px;background:#ff3b30;color:#fff;font-weight:800;padding:6px 14px;border-radius:12px;font-size:16px;letter-spacing:.5px;z-index:2;pointer-events:none}
 .info{padding:14px}
 .info h3{font-size:18px}
 .info p{color:var(--mut);font-size:14px;margin-top:4px}
@@ -78,6 +79,7 @@ h1{font-size:24px;margin:6px 0 12px}
 </main>
 <script>
 var GAMES = ["Tüm oyunlar","FS26","FS25","FS23","FS22","FS20"];
+var NEW_DAYS = 7; // YENİ etiketi kaç gün görünsün
 var videos = [], current = "Tüm oyunlar";
 
 function esc(s){
@@ -90,6 +92,13 @@ function ytId(u){
   if (/^[\w-]{11}$/.test(u)) return u;
   var m = u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);
   return m ? m[1] : "";
+}
+function isNew(v){
+  if (v.new === true) return true;
+  if (v.added && !isNaN(Number(v.added))){
+    return (Date.now() - Number(v.added)) < NEW_DAYS * 24 * 60 * 60 * 1000;
+  }
+  return false;
 }
 function renderChips(){
   var box = document.getElementById("chips");
@@ -121,6 +130,7 @@ function renderGrid(){
         '<img loading="lazy" alt="" src="https://img.youtube.com/vi/' + esc(id) + '/hqdefault.jpg">' +
         '<div class="play"><span>▶</span></div>' +
         (v.game ? '<div class="badge">' + esc(v.game) + '</div>' : '') +
+        (isNew(v) ? '<div class="newbadge">YENİ</div>' : '') +
       '</div>' +
       '<div class="info"><h3>' + esc(v.title) + '</h3>' +
       (v.date ? '<p>' + esc(v.date) + '</p>' : '') + '</div>';
@@ -152,7 +162,7 @@ document.getElementById("f-make").onclick = function(){
   if (!title){ err.textContent = "Başlık yaz."; err.hidden = false; return; }
   if (!ytId(url)){ err.textContent = "Geçerli bir YouTube linki yapıştır."; err.hidden = false; return; }
   var date = new Date().toLocaleDateString("tr-TR", {day:"numeric", month:"long", year:"numeric"});
-  var all = [{title: title, url: url, game: game, date: date}].concat(videos);
+  var all = [{title: title, url: url, game: game, date: date, added: Date.now()}].concat(videos);
   var out = document.getElementById("f-out");
   out.value = JSON.stringify(all, null, 2);
   document.getElementById("f-gh").href = GH_EDIT;
