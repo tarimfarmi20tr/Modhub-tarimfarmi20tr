@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Üyeler - Modhub-tarimfarmi20tr</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--g:#7ed300;--g2:#6f9e00;--bg:#000;--card:#0e1412;--line:#1f2a26;--tx:#fff;--mut:#9aa7a0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:#fff;font-family:system-ui,Roboto,sans-serif;padding-bottom:40px}
+header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#000;z-index:5}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--g2);display:grid;place-items:center;font-size:24px}
+header h1{font-size:20px;flex:1}
+.btn{background:var(--g);color:#000;border:0;border-radius:12px;padding:10px 16px;font-weight:700;font-size:15px;text-decoration:none}
+main{padding:14px;max-width:900px;margin:auto}
+.search{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;margin-bottom:14px}
+.search input{flex:1;background:none;border:0;color:#fff;font-size:15px;padding:8px;outline:none;min-width:0}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.row h2{font-size:22px}
+.mut{color:var(--mut)}
+.grid{display:grid;gap:10px}
+.u{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.av{width:48px;height:48px;border-radius:50%;background:var(--g2);display:grid;place-items:center;font-weight:800;font-size:20px;color:#000;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.u b{display:block;font-size:16px}
+.u small{color:var(--mut);font-size:13px}
+.empty{text-align:center;color:var(--mut);padding:50px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🚜</div>
+  <h1>👥 Üyeler</h1>
+  <a class="btn" href="./">Ana Sayfa</a>
+</header>
+<main>
+  <div class="search"><input id="q" placeholder="Üye ara..."></div>
+  <div class="row"><h2>Üyeler</h2><span class="mut" id="cnt"></span></div>
+  <div class="grid" id="list"><div class="empty">Yükleniyor...</div></div>
+</main>
+
+<script>
+/* index.html içindeki Supabase bilgilerini buraya aynen yapıştır */
+var SUPABASE_URL = "BURAYA_URL";
+var SUPABASE_KEY = "BURAYA_ANON_KEY";
+/* Üyelerin tutulduğu tablo adı */
+var TABLE = "profiles";
+
+var all = [];
+var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function render(){
+  var t = document.getElementById("q").value.trim().toLowerCase();
+  var items = all.filter(function(u){
+    return !t || (u._name||"").toLowerCase().indexOf(t) > -1;
+  });
+  document.getElementById("cnt").textContent = items.length + " üye";
+  var box = document.getElementById("list");
+  if(!items.length){ box.innerHTML = '<div class="empty">Üye bulunamadı</div>'; return; }
+  box.innerHTML = items.map(function(u){
+    var av = u.avatar_url ? '<img src="'+esc(u.avatar_url)+'" alt="">' : esc((u._name||"?").charAt(0).toUpperCase());
+    var d = u.created_at ? new Date(u.created_at).toLocaleDateString("tr-TR") : "";
+    return '<div class="u"><div class="av">'+av+'</div><div><b>'+esc(u._name)+'</b>'+(d?'<small>Katılma: '+d+'</small>':'')+'</div></div>';
+  }).join("");
+}
+
+async function load(){
+  var r = await sb.from(TABLE).select("*").order("created_at",{ascending:false});
+  if(r.error){
+    document.getElementById("list").innerHTML = '<div class="empty">Üyeler yüklenemedi: '+esc(r.error.message)+'</div>';
+    return;
+  }
+  all = (r.data||[]).map(function(u){
+    u._name = u.username || u.display_name || u.name || u.full_name || (u.email ? u.email.split("@")[0] : "Üye");
+    return u;
+  });
+  render();
+}
+
+document.getElementById("q").addEventListener("input", render);
+load();
+</script>
+</body>
+</html>
