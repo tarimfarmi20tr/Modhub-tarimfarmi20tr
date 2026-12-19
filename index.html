@@ -27,6 +27,25 @@ document.addEventListener("DOMContentLoaded",function(){
   document.body.appendChild(u);
   });
  </script>
+  <script>
+(function(){
+  function tasi(){
+    var adaylar=[].filter.call(document.querySelectorAll("div,section,aside"),function(e){
+      var t=e.textContent;
+      return t.indexOf("Telif hakkı uyarısı")>-1 && t.indexOf("buradan bize ulaş")>-1;
+    });
+    var kutu=adaylar[adaylar.length-1];
+    if(!kutu) return false;
+    kutu.style.maxWidth="900px";
+    kutu.style.margin="24px auto 90px";
+    document.body.appendChild(kutu);
+    return true;
+  }
+  window.addEventListener("load",function(){
+    if(!tasi()) setTimeout(tasi,1000);
+  });
+})();
+  </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Modhub-tarimfarmi20tr</title>
