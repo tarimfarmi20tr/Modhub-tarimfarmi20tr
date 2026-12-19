@@ -35,7 +35,7 @@ document.addEventListener("DOMContentLoaded",function(){
 :root{--g:#7ed300;--g2:#6f9e00;--bg:#000;--card:#0e1412;--line:#1f2a26;--tx:#fff;--mut:#9aa7a0}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--tx);font-family:system-ui,Roboto,sans-serif;padding-bottom:40px}
-header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#000;z-index:10}
+header{display:flex;align-items:center;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#000;z-index:10}
 .logo{width:44px;height:44px;border-radius:12px;background:var(--g2);display:grid;place-items:center;font-size:24px}
 .sp{flex:1}
 .btn{background:var(--g);color:#000;border:0;border-radius:12px;padding:10px 16px;font-weight:700;font-size:15px;cursor:pointer}
@@ -66,6 +66,29 @@ select,input,textarea{font:inherit}
 .pill.android{background:#3ddc84}
 .pill.ios{background:#5ac8fa}
 .pill.pc{background:#c9b6ff}
+/* Puan / yorum / mesaj */
+.rate{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.stars{display:flex;gap:2px}
+.st{background:none;border:0;color:#3a4540;font-size:30px;line-height:1;padding:2px 3px;cursor:pointer}
+.st.on{color:#ffc928}
+.acts{flex-wrap:wrap}
+.cm{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.cmi{background:#0a0f0d;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.cmh{display:flex;gap:8px;align-items:center;margin-bottom:4px;font-size:13px}
+.cmh .x{margin-left:auto;background:none;border:0;color:#f66;font-weight:700;cursor:pointer}
+.cmf{display:flex;gap:8px;margin-top:8px}
+.cmf input,.sheet .cmf input{flex:1 1 0;width:auto;min-width:0;background:var(--card);color:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.dot{background:#d33;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;font-weight:800}
+.hdrbtn{padding:10px 12px}
+#btnMsg{position:relative}
+#msgBadge{position:absolute;top:-6px;right:-6px}
+.conv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer}
+.cv-top{display:flex;justify-content:space-between;gap:8px}
+.cv-last{color:var(--mut);font-size:14px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thread{display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow:auto;padding:4px 0}
+.bub{align-self:flex-start;max-width:82%;background:#161d1a;border:1px solid var(--line);border-radius:14px;padding:9px 12px;white-space:pre-wrap;word-break:break-word}
+.bub.me{align-self:flex-end;background:var(--g2)}
+.bub small{display:block;font-size:11px;opacity:.7;margin-top:3px}
 .grid{display:grid;gap:14px}
 .card{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
 .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:#111;height:220px}
@@ -103,6 +126,8 @@ select,input,textarea{font:inherit}
   <button class="btn" id="btnAdd" onclick="openAdd()" style="display:none">+ Mod Ekle</button>
   <button class="btn dark" id="btnLogin" onclick="openLogin()">Giriş Yap</button>
   <button class="btn" id="btnReg" onclick="openReg()">Kayıt Ol</button>
+  <button class="btn dark hdrbtn" id="btnMsg" onclick="openInbox()" style="display:none" aria-label="Mesajlar">💬<span class="dot hidden" id="msgBadge"></span></button>
+  <button class="btn dark hdrbtn" id="btnProfile" onclick="openProfile()" style="display:none" aria-label="Profilim">👤</button>
   <button class="btn dark" id="btnLogout" onclick="logout()" style="display:none">Çıkış</button>
 </header>
 
@@ -172,6 +197,24 @@ select,input,textarea{font:inherit}
   </div>
 </div>
 
+<!-- Profil (isim değiştir) -->
+<div class="modal" id="mProfile" onclick="if(event.target===this)closeM('mProfile')">
+  <div class="sheet">
+    <h2>👤 Profilim</h2>
+    <label>Kullanıcı adın (modlarında ve yorumlarında bu isim görünür)</label>
+    <input id="pName" maxlength="30">
+    <button class="btn" id="pBtn" style="width:100%;margin-top:16px" onclick="saveProfile()">Kaydet</button>
+  </div>
+</div>
+
+<!-- Mesajlar -->
+<div class="modal" id="mMsg" onclick="if(event.target===this)closeM('mMsg')">
+  <div class="sheet">
+    <h2 id="msgTitle">💬 Mesajlar</h2>
+    <div id="msgBody"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -207,7 +250,7 @@ function ago(d){
 async function loadMods(){
   const {data,error}=await sb.from("mods").select("*").order("created_at",{ascending:false});
   if(error){toast("Modlar yüklenemedi: "+error.message);return}
-  mods=data||[];render();
+  mods=data||[];render();loadExtras();
 }
 
 /* ---- Platform bölümleri (Android APK / iOS IPA) ---- */
@@ -256,10 +299,14 @@ function render(){
         <h3>${esc(m.title)}</h3>
         <div class="meta">${esc(m.category)} · ${platPills(m.platform)} · ${ago(m.created_at)} · ⬇ ${m.downloads}${m.author?` · 👤 ${esc(m.author)}`:""}</div>
         ${m.description?`<p>${esc(m.description)}</p>`:""}
+        ${rateHtml(m)}
         <div class="acts">
           <button class="btn" onclick="download('${m.id}')">⬇ İndir</button>
+          <button class="btn dark" onclick="toggleCm('${m.id}')">💬 Yorumlar (${comments.filter(c=>c.mod_id===m.id).length})</button>
+          ${m.user_id&&!(user&&m.user_id===user.id)?`<button class="btn dark" onclick="openChat('${m.user_id}')">✉ Mesaj</button>`:""}
           ${canEdit(m)?`<button class="btn dark" onclick="editMod('${m.id}')">Düzenle</button><button class="btn red" onclick="delMod('${m.id}')">Sil</button>`:""}
         </div>
+        ${cmHtml(m)}
       </div>
     </div>`).join("");
 }
@@ -285,6 +332,150 @@ async function download(id){
   if(!okUrl(m.download_url)){toast("Geçersiz indirme linki");return}
   sb.rpc("mod_indir",{mod_id:id}).then(()=>{m.downloads++;render()});
   window.open(m.download_url,"_blank");
+}
+
+/* ---- Puan, yorum, mesaj, profil ---- */
+let ratings=[], comments=[], msgs=[], thread=null, openCm=new Set(), drafts={};
+const myName=()=>(user?.user_metadata?.name||user?.email?.split("@")[0]||"Üye").slice(0,30);
+
+async function loadExtras(){
+  const [r,c]=await Promise.all([
+    sb.from("puanlar").select("mod_id,user_id,puan"),
+    sb.from("yorumlar").select("*").order("created_at",{ascending:true})
+  ]);
+  if(!r.error)ratings=r.data||[];
+  if(!c.error)comments=c.data||[];
+  render();
+}
+
+/* Puan */
+function stats(id){
+  const a=ratings.filter(x=>x.mod_id===id);
+  const sum=a.reduce((s,x)=>s+x.puan,0);
+  const mine=user?((a.find(x=>x.user_id===user.id)||{}).puan||0):0;
+  return {n:a.length,avg:a.length?sum/a.length:0,mine};
+}
+function rateHtml(m){
+  const s=stats(m.id);
+  const stars=[1,2,3,4,5].map(n=>`<button type="button" class="st ${n<=s.mine?"on":""}" onclick="rate('${m.id}',${n})" aria-label="${n} yıldız">★</button>`).join("");
+  return `<div class="rate"><div>${s.n?`<b style="color:#ffc928">★ ${s.avg.toFixed(1)}</b> <span class="mut">(${s.n} oy)</span>`:`<span class="mut">Henüz puan yok</span>`}<div class="mut" style="font-size:12px">${s.mine?"Senin puanın: "+s.mine+" (kaldırmak için aynı yıldıza bas)":"Puan ver:"}</div></div><div class="stars">${stars}</div></div>`;
+}
+async function rate(id,n){
+  if(!user){toast("Puan vermek için giriş yap");openLogin();return}
+  const s=stats(id);
+  const res=s.mine===n
+    ?await sb.from("puanlar").delete().eq("mod_id",id).eq("user_id",user.id)
+    :await sb.from("puanlar").upsert({mod_id:id,user_id:user.id,puan:n},{onConflict:"mod_id,user_id"});
+  if(res.error){toast("Puan verilemedi: "+res.error.message);return}
+  await loadExtras();
+}
+
+/* Yorumlar */
+function toggleCm(id){openCm.has(id)?openCm.delete(id):openCm.add(id);render()}
+function cmHtml(m){
+  if(!openCm.has(m.id))return "";
+  const list=comments.filter(c=>c.mod_id===m.id);
+  const items=list.length?list.map(c=>`<div class="cmi"><div class="cmh"><b>${esc(c.author)}</b><span class="mut">${ago(c.created_at)}</span>${(isAdmin||(user&&c.user_id===user.id))?`<button type="button" class="x" onclick="delCm('${c.id}')">Sil</button>`:""}</div>${esc(c.body)}</div>`).join(""):`<div class="mut" style="padding:6px 0">İlk yorumu sen yaz.</div>`;
+  return `<div class="cm">${items}<div class="cmf"><input id="ci-${m.id}" maxlength="500" placeholder="${user?"Yorum yaz...":"Yorum yapmak için giriş yap"}" value="${esc(drafts[m.id]||"")}" oninput="drafts['${m.id}']=this.value" onkeydown="if(event.key==='Enter')postCm('${m.id}')"><button class="btn" onclick="postCm('${m.id}')">Gönder</button></div></div>`;
+}
+async function postCm(id){
+  if(!user){toast("Yorum yapmak için giriş yap");openLogin();return}
+  const body=(drafts[id]||"").trim();
+  if(!body){toast("Yorum boş olamaz");return}
+  const {error}=await sb.from("yorumlar").insert({mod_id:id,user_id:user.id,author:myName(),body:body.slice(0,500)});
+  if(error){toast("Gönderilemedi: "+error.message);return}
+  drafts[id]="";await loadExtras();
+}
+async function delCm(id){
+  if(!confirm("Yorum silinsin mi?"))return;
+  const {error}=await sb.from("yorumlar").delete().eq("id",id);
+  if(error){toast("Silinemedi: "+error.message);return}
+  await loadExtras();
+}
+
+/* Profil: isim değiştir */
+function openProfile(){
+  if(!user){openLogin();return}
+  $("pName").value=myName();openM("mProfile");
+}
+async function saveProfile(){
+  const name=$("pName").value.trim();
+  if(name.length<2){toast("İsim en az 2 karakter olmalı");return}
+  const btn=$("pBtn");btn.disabled=true;
+  const {error}=await sb.auth.updateUser({data:{name}});
+  if(error){toast("Kaydedilemedi: "+error.message);btn.disabled=false;return}
+  const r1=await sb.from("mods").update({author:name}).eq("user_id",user.id);
+  await sb.from("yorumlar").update({author:name}).eq("user_id",user.id);
+  btn.disabled=false;closeM("mProfile");
+  toast(r1.error?"İsim güncellendi (eski modlardaki isim değişmedi)":"İsmin güncellendi");
+  await loadMods();
+}
+
+/* Mesajlar */
+const nameOf=(uid,fb)=>{const m=mods.find(x=>x.user_id===uid&&x.author);return m?m.author:(fb||"Üye")};
+function updBadge(){
+  const n=user?msgs.filter(m=>m.to_id===user.id&&!m.okundu).length:0;
+  const b=$("msgBadge");b.textContent=n>9?"9+":n;b.classList.toggle("hidden",!n);
+}
+async function loadMsgs(){
+  if(!user){msgs=[];updBadge();return}
+  const {data,error}=await sb.from("mesajlar").select("*").order("created_at",{ascending:false}).limit(500);
+  if(error)return;
+  msgs=(data||[]).reverse();updBadge();
+  if($("mMsg").classList.contains("open"))renderMsg();
+}
+function markRead(uid){
+  if(msgs.some(m=>m.from_id===uid&&m.to_id===user.id&&!m.okundu)){
+    msgs.forEach(m=>{if(m.from_id===uid&&m.to_id===user.id)m.okundu=true});
+    updBadge();sb.rpc("mesaj_oku",{kisi:uid});
+  }
+}
+function openInbox(){thread=null;openM("mMsg");renderMsg();loadMsgs()}
+function openChat(uid){
+  if(!user){toast("Mesaj göndermek için giriş yap");openLogin();return}
+  if(uid===user.id)return;
+  thread={id:uid,name:nameOf(uid)};openM("mMsg");renderMsg();loadMsgs();
+}
+function openThread(uid){
+  const m=[...msgs].reverse().find(x=>x.from_id===uid||x.to_id===uid);
+  const fb=m?(m.from_id===user.id?m.to_name:m.from_name):"Üye";
+  thread={id:uid,name:nameOf(uid,fb)};renderMsg();
+}
+function backInbox(){thread=null;renderMsg()}
+function renderMsg(){
+  const box=$("msgBody");
+  if(!user){box.innerHTML="";return}
+  if(!thread){
+    const conv={};
+    msgs.forEach(m=>{
+      const o=m.from_id===user.id?m.to_id:m.from_id;
+      const c=conv[o]||(conv[o]={id:o,last:m,un:0,fb:""});
+      c.last=m;c.fb=m.from_id===user.id?m.to_name:m.from_name;
+      if(m.to_id===user.id&&!m.okundu)c.un++;
+    });
+    const arr=Object.values(conv).sort((a,b)=>new Date(b.last.created_at)-new Date(a.last.created_at));
+    $("msgTitle").textContent="💬 Mesajlar";
+    box.innerHTML=arr.length?arr.map(c=>`<div class="conv" onclick="openThread('${c.id}')"><div class="cv-top"><b>${esc(nameOf(c.id,c.fb))}</b><span class="mut">${ago(c.last.created_at)}</span></div><div class="cv-last">${c.un?`<span class="dot">${c.un}</span> `:""}${esc(c.last.body)}</div></div>`).join(""):`<div class="empty">Henüz mesajın yok.<br>Bir modun altındaki ✉ Mesaj düğmesiyle mod sahibine yazabilirsin.</div>`;
+    return;
+  }
+  const keep=$("mIn")?$("mIn").value:"";
+  const focused=document.activeElement&&document.activeElement.id==="mIn";
+  $("msgTitle").innerHTML=`<button class="btn dark" onclick="backInbox()" style="padding:6px 12px;margin-right:6px">←</button>${esc(thread.name)}`;
+  const list=msgs.filter(m=>(m.from_id===user.id&&m.to_id===thread.id)||(m.to_id===user.id&&m.from_id===thread.id));
+  box.innerHTML=`<div class="thread" id="thr">${list.length?list.map(m=>`<div class="bub ${m.from_id===user.id?"me":""}">${esc(m.body)}<small>${ago(m.created_at)}</small></div>`).join(""):`<div class="empty">Yazışmayı başlat.</div>`}</div><div class="cmf"><input id="mIn" maxlength="1000" placeholder="Mesajın..." onkeydown="if(event.key==='Enter')sendMsg()"><button class="btn" onclick="sendMsg()">Gönder</button></div>`;
+  $("mIn").value=keep;if(focused)$("mIn").focus();
+  const t=$("thr");t.scrollTop=t.scrollHeight;
+  markRead(thread.id);
+}
+async function sendMsg(){
+  const inp=$("mIn");if(!inp||!thread)return;
+  const body=inp.value.trim();if(!body)return;
+  inp.disabled=true;
+  const {error}=await sb.from("mesajlar").insert({from_id:user.id,to_id:thread.id,from_name:myName(),to_name:thread.name,body:body.slice(0,1000)});
+  if(error){toast("Gönderilemedi: "+error.message);inp.disabled=false;return}
+  const i0=$("mIn");if(i0)i0.value="";
+  await loadMsgs();
+  const i2=$("mIn");if(i2){i2.value="";i2.focus()}
 }
 
 /* ---- Auth ---- */
@@ -324,6 +515,9 @@ function applySession(session){
   $("btnReg").style.display=user?"none":"";
   $("btnLogout").style.display=user?"":"none";
   $("btnAdd").style.display=user?"":"none";
+  $("btnMsg").style.display=user?"":"none";
+  $("btnProfile").style.display=user?"":"none";
+  loadMsgs();
   render();
 }
 sb.auth.onAuthStateChange((_e,s)=>applySession(s));
@@ -407,6 +601,7 @@ async function delMod(id){
 
 sb.auth.getSession().then(({data})=>applySession(data.session));
 loadMods();
+setInterval(()=>{if(user)loadMsgs()},45000);
 </script>
 </body>
 </html>
