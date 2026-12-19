@@ -31,6 +31,8 @@ document.addEventListener("DOMContentLoaded",function(){
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Modhub-tarimfarmi20tr</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta name="google-adsense-account" content="ca-pub-3253766421612561">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3253766421612561" crossorigin="anonymous"></script>
 <style>
 :root{--g:#7ed300;--g2:#6f9e00;--bg:#000;--card:#0e1412;--line:#1f2a26;--tx:#fff;--mut:#9aa7a0}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -103,6 +105,13 @@ select,input,textarea{font:inherit}
 .dots i{display:block;width:10px;height:10px;border-radius:50%;background:#4a554f;transition:width .3s,background .3s;cursor:pointer}
 .dots i.on{width:34px;border-radius:6px;background:#fff}
 .card.flash{box-shadow:0 0 0 3px var(--g)}
+.foot{margin-top:26px;padding:16px 4px 80px;border-top:1px solid var(--line);color:var(--mut);font-size:13px;line-height:1.6;text-align:center}
+.foot a{color:var(--g);text-decoration:none;font-weight:700}
+.own{display:flex!important;gap:10px;align-items:flex-start;color:#fff!important;font-size:14px!important;margin-top:14px!important}
+.sheet .own input{width:auto;margin-top:3px;flex:0 0 auto}
+.notice{background:#1a1706;border:1px solid #5c4d0a;color:#f3e6a8;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;margin-bottom:16px}
+.notice b{color:#ffd84d}
+.notice a{color:#7ed300;font-weight:700;text-decoration:none}
 .grid{display:grid;gap:14px}
 .card{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
 .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:#111;height:220px}
@@ -160,6 +169,8 @@ select,input,textarea{font:inherit}
 
   <div class="plats" id="plats"></div>
 
+  <div class="notice">⚠️ <b>Telif hakkı uyarısı:</b> Bu sitede yalnızca <b>kendi yaptığın</b> veya <b>paylaşma izni olan</b> modları paylaşabilirsin. Başkasına ait modu izinsiz eklemek yasaktır, tespit edilen içerik kaldırılır. Hak sahibiysen ve modunun kaldırılmasını istiyorsan <a href="gizlilik.html">buradan bize ulaş</a>.</div>
+
   <div class="row"><h2>⭐ Modları keşfet</h2><span class="mut" id="count">0 mod</span></div>
 
   <select class="sel" id="sort" onchange="render()">
@@ -170,6 +181,11 @@ select,input,textarea{font:inherit}
   <div class="chips" id="chips"></div>
   <div class="chips" id="catChips"></div>
   <div class="grid" id="list"></div>
+  <footer class="foot">
+    <p>⚠️ Siteye yalnızca kendi yaptığın veya paylaşma izni olan modlar eklenmelidir. Bir modun hak sahibiysen ve kaldırılmasını istiyorsan <a href="mailto:muzafferson365@gmail.com">muzafferson365@gmail.com</a> adresine yaz, en kısa sürede kaldırılır.</p>
+    <p style="margin-top:8px"><a href="gizlilik.html">Gizlilik Politikası ve İletişim</a></p>
+    <p style="margin-top:8px">© Modhub-tarimfarmi20tr</p>
+  </footer>
 </main>
 
 <!-- Giriş -->
@@ -209,6 +225,7 @@ select,input,textarea{font:inherit}
     <div id="wLink"><label>İndirme linki * (Drive, Mediafire, Mega vb.)</label><input id="fDl" placeholder="https://..."></div>
     <div id="wFile" class="hidden"><label>Mod dosyası * (.apk .ipa .zip .rar .7z)</label><input id="fFile" type="file"><div class="mut" id="fileInfo" style="font-size:13px;margin-top:6px"></div></div>
     <p class="mut" style="font-size:13px;margin-top:12px">Modu Google Drive, Mediafire veya Mega'ya yükleyip herkese açık indirme linkini yapıştır. Sadece kendi yaptığın ya da paylaşma izni olan modları ekle.</p>
+    <label class="own"><input type="checkbox" id="fOwn"><span>Bu modu kendim yaptım veya paylaşma iznim var. Başkasına ait modu izinsiz eklemeyeceğim. *</span></label>
     <button class="btn" style="width:100%;margin-top:16px" id="saveBtn" onclick="saveMod()">Kaydet</button>
   </div>
 </div>
@@ -585,7 +602,7 @@ function openAdd(){
   ["fTitle","fDesc","fImgUrl","fDl"].forEach(i=>$(i).value="");
   /* hangi platform bölümündeysen formda o seçili gelir */
   $("fPlat").value=plat==="ios"?"iOS":"Android";
-  $("fImg").value="";$("fFile").value="";$("fHow").value="link";syncHow();kept=[];renderThumbs();openM("mAdd");
+  $("fImg").value="";$("fFile").value="";$("fHow").value="link";syncHow();kept=[];renderThumbs();$("fOwn").checked=false;openM("mAdd");
 }
 function editMod(id){
   const m=mods.find(x=>x.id===id);editId=id;
@@ -596,6 +613,7 @@ function editMod(id){
   $("fDesc").value=m.description||"";$("fImgUrl").value="";kept=imgList(m.image_url);renderThumbs();$("fDl").value=m.download_url;$("fImg").value="";$("fFile").value="";$("fHow").value="link";syncHow();
   if(!CATS.includes(m.category)){const o=document.createElement("option");o.textContent=m.category;$("fCat").appendChild(o)}
   $("fCat").value=m.category;
+  $("fOwn").checked=true;
   openM("mAdd");
 }
 async function saveMod(){
@@ -603,6 +621,7 @@ async function saveMod(){
   const how=$("fHow").value,mf=$("fFile").files[0];
   if(!user){toast("Önce giriş yap");return}
   if(!title){toast("Mod adı zorunlu");return}
+  if(!editId&&!$("fOwn").checked){toast("Paylaşma iznin olduğunu onaylamalısın");return}
   if(how==="link"){
     if(!dl){toast("İndirme linki zorunlu");return}
     if(!okUrl(dl)){toast("İndirme linki http:// veya https:// ile başlamalı");return}
