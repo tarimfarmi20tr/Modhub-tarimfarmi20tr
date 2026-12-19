@@ -46,6 +46,18 @@ document.addEventListener("DOMContentLoaded",function(){
   });
 })();
   </script>
+  <script>
+window.addEventListener("load",function(){
+  setTimeout(function(){
+    var a=[].filter.call(document.querySelectorAll("p,div,small,span"),function(e){
+      var t=e.textContent;
+      return t.indexOf("muzafferson365@gmail.com")>-1 && t.indexOf("Siteye yalnızca")>-1;
+    });
+    var k=a[a.length-1];
+    if(k) k.style.display="none";
+  },1200);
+});
+  </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Modhub-tarimfarmi20tr</title>
