@@ -53,6 +53,19 @@ select,input,textarea{font:inherit}
 .chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px}
 .chip{white-space:nowrap;background:var(--card);border:1px solid var(--line);color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer}
 .chip.on{background:var(--g2)}
+/* Platform bölümleri */
+.plats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.plat{background:var(--card);border:2px solid var(--line);color:#fff;border-radius:14px;padding:12px 6px;font-weight:800;font-size:14px;cursor:pointer;line-height:1.3}
+.plat small{display:block;font-weight:600;font-size:12px;color:var(--mut);margin-top:2px}
+.plat.on{color:#000}
+.plat.on small{color:#000a}
+.plat.on.all{background:var(--g);border-color:var(--g)}
+.plat.on.android{background:#3ddc84;border-color:#3ddc84}
+.plat.on.ios{background:#5ac8fa;border-color:#5ac8fa}
+.pill{display:inline-block;padding:2px 9px;border-radius:8px;font-size:12px;font-weight:800;color:#000;background:#9aa7a0;margin-right:2px}
+.pill.android{background:#3ddc84}
+.pill.ios{background:#5ac8fa}
+.pill.pc{background:#c9b6ff}
 .grid{display:grid;gap:14px}
 .card{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
 .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:#111;height:220px}
@@ -67,7 +80,7 @@ select,input,textarea{font:inherit}
 .badge{position:absolute;top:12px;right:12px;background:var(--g2);font-weight:800;font-style:italic;padding:8px 14px;border-radius:12px;font-size:20px}
 .info{padding:14px}
 .info h3{font-size:19px}
-.info .meta{color:var(--mut);font-size:14px;margin:4px 0 10px}
+.info .meta{color:var(--mut);font-size:14px;margin:4px 0 10px;line-height:1.8}
 .info p{color:#cfd8d3;font-size:14px;margin-bottom:12px;white-space:pre-line}
 .acts{display:flex;gap:8px}
 .empty{text-align:center;color:var(--mut);padding:50px 0}
@@ -104,6 +117,8 @@ select,input,textarea{font:inherit}
     <button class="btn" onclick="render()">ARA</button>
   </div>
 
+  <div class="plats" id="plats"></div>
+
   <div class="row"><h2>⭐ Modları keşfet</h2><span class="mut" id="count">0 mod</span></div>
 
   <select class="sel" id="sort" onchange="render()">
@@ -137,15 +152,21 @@ select,input,textarea{font:inherit}
     <select id="fGame"><option>FS26</option><option>FS25</option><option>FS23</option><option>FS22</option><option>FS20</option></select>
     <label>Kategori</label>
     <select id="fCat"></select>
-    <label>Platform</label>
-    <select id="fPlat"><option>Android</option><option>PC</option><option>Android + PC</option></select>
+    <label>Platform *</label>
+    <select id="fPlat">
+      <option value="Android">🤖 Android (APK)</option>
+      <option value="iOS">🍎 iOS (IPA)</option>
+      <option value="PC">💻 PC</option>
+      <option value="Android + PC">🤖 Android + 💻 PC</option>
+      <option value="Android + iOS">🤖 Android + 🍎 iOS</option>
+    </select>
     <label>Açıklama</label><textarea id="fDesc"></textarea>
     <label>Görseller (en fazla 4, ilki kapak olur)</label><div class="thumbs" id="thumbs"></div><input id="fImg" type="file" accept="image/*" multiple>
     <label>veya görsel linkleri (aralarında boşluk bırak)</label><input id="fImgUrl" placeholder="https://... https://...">
     <label>Mod nasıl eklenecek?</label>
-    <select id="fHow" onchange="syncHow()"><option value="link">🔗 Link yapıştır (büyük modlar)</option><option value="file">📦 Dosya yükle (APK / ZIP, en fazla 50 MB)</option></select>
+    <select id="fHow" onchange="syncHow()"><option value="link">🔗 Link yapıştır (büyük modlar)</option><option value="file">📦 Dosya yükle (APK / IPA / ZIP, en fazla 50 MB)</option></select>
     <div id="wLink"><label>İndirme linki * (Drive, Mediafire, Mega vb.)</label><input id="fDl" placeholder="https://..."></div>
-    <div id="wFile" class="hidden"><label>Mod dosyası * (.apk .zip .rar .7z)</label><input id="fFile" type="file"><div class="mut" id="fileInfo" style="font-size:13px;margin-top:6px"></div></div>
+    <div id="wFile" class="hidden"><label>Mod dosyası * (.apk .ipa .zip .rar .7z)</label><input id="fFile" type="file"><div class="mut" id="fileInfo" style="font-size:13px;margin-top:6px"></div></div>
     <p class="mut" style="font-size:13px;margin-top:12px">Modu Google Drive, Mediafire veya Mega'ya yükleyip herkese açık indirme linkini yapıştır. Sadece kendi yaptığın ya da paylaşma izni olan modları ekle.</p>
     <button class="btn" style="width:100%;margin-top:16px" id="saveBtn" onclick="saveMod()">Kaydet</button>
   </div>
@@ -164,7 +185,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let mods = [], game = "ALL", isAdmin = false, editId = null;
 const GAMES = ["FS26","FS25","FS23","FS22","FS20"];
 const CATS = ["Küçük Boy Traktör","Orta Boy Traktör","Büyük Boy Traktör","Biçerdöver","Pulluk","Saban","Mibzer","Dorse","Kamyon","Balya","Diğer Ekipmanlar","Harita","Diğer"];
-let user = null, authMode = "login", cat = "ALL";
+let user = null, authMode = "login", cat = "ALL", plat = "ALL";
 const okUrl = u => /^https?:\/\//i.test(u||"");
 const canEdit = m => isAdmin || (user && m.user_id === user.id);
 
@@ -189,6 +210,28 @@ async function loadMods(){
   mods=data||[];render();
 }
 
+/* ---- Platform bölümleri (Android APK / iOS IPA) ---- */
+const hasPlat=(m,p)=>(m.platform||"").toLowerCase().includes(p);
+function setPlat(p){plat=p;render()}
+function renderPlats(){
+  const nA=mods.filter(m=>hasPlat(m,"android")).length;
+  const nI=mods.filter(m=>hasPlat(m,"ios")).length;
+  const items=[
+    ["ALL","all","📂 Tümü",mods.length+" mod"],
+    ["android","android","🤖 Android","APK · "+nA+" mod"],
+    ["ios","ios","🍎 iOS","IPA · "+nI+" mod"]
+  ];
+  $("plats").innerHTML=items.map(([k,cls,t,sub])=>`<button class="plat ${cls} ${plat===k?"on":""}" onclick="setPlat('${k}')">${t}<small>${sub}</small></button>`).join("");
+}
+function platPills(p){
+  return (p||"").split("+").map(s=>s.trim()).filter(Boolean).map(s=>{
+    const l=s.toLowerCase();
+    const cls=l==="android"?"android":l==="ios"?"ios":l==="pc"?"pc":"";
+    const label=l==="android"?"🤖 Android APK":l==="ios"?"🍎 iOS IPA":l==="pc"?"💻 PC":esc(s);
+    return `<span class="pill ${cls}">${label}</span>`;
+  }).join(" ");
+}
+
 function setCat(i){cat=i<0?"ALL":CATS[i];render()}
 function renderCatChips(){
   $("catChips").innerHTML=`<button class="chip ${cat==="ALL"?"on":""}" onclick="setCat(-1)">📂 Tüm türler</button>`+CATS.map((c,i)=>`<button class="chip ${cat===c?"on":""}" onclick="setCat(${i})">${c}</button>`).join("");
@@ -199,19 +242,19 @@ function renderChips(){
 }
 
 function render(){
-  renderChips();renderCatChips();
+  renderPlats();renderChips();renderCatChips();
   const q=$("q").value.trim().toLowerCase();
-  let list=mods.filter(m=>(game==="ALL"||m.game===game)&&(cat==="ALL"||m.category===cat)&&(!q||(m.title+" "+(m.description||"")+" "+m.category).toLowerCase().includes(q)));
+  let list=mods.filter(m=>(plat==="ALL"||hasPlat(m,plat))&&(game==="ALL"||m.game===game)&&(cat==="ALL"||m.category===cat)&&(!q||(m.title+" "+(m.description||"")+" "+m.category).toLowerCase().includes(q)));
   if($("sort").value==="dl")list.sort((a,b)=>b.downloads-a.downloads);
   $("count").textContent=list.length+" mod";
-  if(!list.length){$("list").innerHTML='<div class="empty">Henüz mod eklenmedi.</div>';return}
+  if(!list.length){$("list").innerHTML='<div class="empty">'+(plat==="ios"?"iOS (IPA) bölümünde":plat==="android"?"Android (APK) bölümünde":"")+' Henüz mod eklenmedi.</div>';return}
   $("list").innerHTML=list.map(m=>`
     <div class="card">
       ${gallery(m.image_url)}
       <div class="badge">${esc(m.game)}</div>
       <div class="info">
         <h3>${esc(m.title)}</h3>
-        <div class="meta">${esc(m.category)} · ${esc(m.platform)} · ${ago(m.created_at)} · ⬇ ${m.downloads}${m.author?` · 👤 ${esc(m.author)}`:""}</div>
+        <div class="meta">${esc(m.category)} · ${platPills(m.platform)} · ${ago(m.created_at)} · ⬇ ${m.downloads}${m.author?` · 👤 ${esc(m.author)}`:""}</div>
         ${m.description?`<p>${esc(m.description)}</p>`:""}
         <div class="acts">
           <button class="btn" onclick="download('${m.id}')">⬇ İndir</button>
@@ -291,17 +334,21 @@ function syncHow(){
   $("wLink").classList.toggle("hidden",f);
   $("wFile").classList.toggle("hidden",!f);
 }
-const MAX_FILE=50*1024*1024, FILE_EXT=["apk","zip","rar","7z"];
+const MAX_FILE=50*1024*1024, FILE_EXT=["apk","ipa","zip","rar","7z"];
 function openAdd(){
   if(!user){openLogin();return}
   editId=null;$("addTitle").textContent="Mod Ekle";
   ["fTitle","fDesc","fImgUrl","fDl"].forEach(i=>$(i).value="");
+  /* hangi platform bölümündeysen formda o seçili gelir */
+  $("fPlat").value=plat==="ios"?"iOS":"Android";
   $("fImg").value="";$("fFile").value="";$("fHow").value="link";syncHow();kept=[];renderThumbs();openM("mAdd");
 }
 function editMod(id){
   const m=mods.find(x=>x.id===id);editId=id;
   $("addTitle").textContent="Modu Düzenle";
-  $("fTitle").value=m.title;$("fGame").value=m.game;$("fCat").value=m.category;$("fPlat").value=m.platform;
+  $("fTitle").value=m.title;$("fGame").value=m.game;$("fCat").value=m.category;
+  if(![...$("fPlat").options].some(o=>o.value===m.platform)){const o=document.createElement("option");o.value=o.textContent=m.platform;$("fPlat").appendChild(o)}
+  $("fPlat").value=m.platform;
   $("fDesc").value=m.description||"";$("fImgUrl").value="";kept=imgList(m.image_url);renderThumbs();$("fDl").value=m.download_url;$("fImg").value="";$("fFile").value="";$("fHow").value="link";syncHow();
   if(!CATS.includes(m.category)){const o=document.createElement("option");o.textContent=m.category;$("fCat").appendChild(o)}
   $("fCat").value=m.category;
@@ -318,7 +365,7 @@ async function saveMod(){
   }else{
     if(!mf){toast("Bir mod dosyası seç");return}
     const ext=(mf.name.split(".").pop()||"").toLowerCase();
-    if(!FILE_EXT.includes(ext)){toast("Sadece .apk .zip .rar .7z yüklenebilir");return}
+    if(!FILE_EXT.includes(ext)){toast("Sadece .apk .ipa .zip .rar .7z yüklenebilir");return}
     if(mf.size>MAX_FILE){toast("Dosya 50 MB'den büyük, link yöntemini kullan");return}
   }
   const files=[...$("fImg").files],links=imgList($("fImgUrl").value);
